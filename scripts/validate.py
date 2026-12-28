@@ -26,6 +26,9 @@ for sid, srv in mcp["mcpServers"].items():
     if t == "stdio":
         if set(srv) - {"type","command","args","env","cwd","extensions"}: errors.append(f"{sid} fields")
         if not srv.get("command") or " " in srv["command"]: errors.append(f"{sid} command")
+        for k, v in srv.get("env", {}).items():
+            if re.search(r"authorization|auth|bearer|cookie|password|secret|token|api[-_]?key|credential", k, re.I) and not re.search(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", str(v)):
+                errors.append(f"{sid} env {k} must use com.akho.backend secretEnv")
     elif t in ("streamable-http","sse"):
         if set(srv) - {"type","url","headers","extensions"}: errors.append(f"{sid} fields")
         url = srv.get("url","")
@@ -42,6 +45,7 @@ for sid, srv in mcp["mcpServers"].items():
         for k in ext:
             if k not in allowed_ext: errors.append(f"{sid} extension field {k}")
         for k in ("secretEnv","secretHeaders"):
+            if not isinstance(ext.get(k, {}), dict): errors.append(f"{sid} {k} shape"); continue
             for name, v in ext.get(k, {}).items():
                 if not re.search(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", v): errors.append(f"{sid} {k}.{name} must be a secret reference")
         if "secretUrl" in ext and not re.search(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", ext["secretUrl"]):
@@ -68,6 +72,8 @@ for ev, handlers in hooks["hooks"].items():
         if set(h) - {"command","args","extensions"}: errors.append(f"hook {ev} fields")
         if not h.get("command") or " " in h["command"]: errors.append(f"hook {ev} command")
 registry = load("registry.json")
+if registry.get("version") != plugin.get("version"): errors.append("registry/plugin version mismatch")
+if registry.get("name") != plugin.get("name"): errors.append("registry/plugin name mismatch")
 if [s["name"] for s in registry["skills"]] != skills: errors.append("registry skills mismatch")
 if sorted(m["id"] for m in registry["mcps"]) != sorted(mcp["mcpServers"]): errors.append("registry mcps mismatch")
 if registry["hooks"] != [] and not hooks["hooks"]: errors.append("registry hooks mismatch")
@@ -76,6 +82,8 @@ for m in registry["mcps"]:
     ext_text = json.dumps(mcp["mcpServers"][m["id"]].get("extensions", {}).get("com.akho.backend", {}))
     for secret in m.get("secrets", []):
         if f"secrets.{secret}" not in ext_text: errors.append(f"registry {m['id']} secret {secret} not referenced in com.akho.backend extension")
+    for secret in re.findall(r"secrets\.([A-Za-z0-9_]+)", ext_text):
+        if secret not in m.get("secrets", []): errors.append(f"registry {m['id']} secret {secret} referenced but not declared")
 if errors:
     print("FAIL"); [print(" -", e) for e in errors]; sys.exit(1)
 print(f"PASS skills={len(skills)} mcps={len(mcp['mcpServers'])} hooks={sum(len(v) for v in hooks['hooks'].values())}")
