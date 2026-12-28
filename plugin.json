@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "akho-plugins",
   "displayName": "Akho Plugins",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills, MCP server registry, and hooks for Akho, packaged per Agent Plugins 1.1.0.",
   "author": {
     "name": "Belal Hmedan",

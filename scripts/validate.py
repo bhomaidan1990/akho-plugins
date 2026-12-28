@@ -32,8 +32,31 @@ for sid, srv in mcp["mcpServers"].items():
         if not re.match(r"https?://", url): errors.append(f"{sid} url")
         if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1|\[::1\])[:/]", url): errors.append(f"{sid} non-loopback http")
         for h, v in srv.get("headers",{}).items():
-            if "secret" in v.lower() or "bearer" in v.lower(): errors.append(f"{sid} secret header {h}")
-    else: errors.append(f"{sid} type")
+            if re.search(r"authorization|auth|bearer|cookie|password|secret|token|api[-_]?key|credential", h, re.I) or "${{ secrets." in v:
+                errors.append(f"{sid} credential header {h} must use com.akho.backend secretHeaders")
+    if t not in ("stdio","streamable-http","sse"): errors.append(f"{sid} type")
+    ext = srv.get("extensions", {}).get("com.akho.backend", {})
+    if not isinstance(ext, dict): errors.append(f"{sid} com.akho.backend extension")
+    else:
+        allowed_ext = {"secretEnv","secretHeaders","secretUrl","workingDirectory","localCommand","sessionRecovery","timeout","apiKey"}
+        for k in ext:
+            if k not in allowed_ext: errors.append(f"{sid} extension field {k}")
+        for k in ("secretEnv","secretHeaders"):
+            for name, v in ext.get(k, {}).items():
+                if not re.search(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", v): errors.append(f"{sid} {k}.{name} must be a secret reference")
+        if "secretUrl" in ext and not re.search(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", ext["secretUrl"]):
+            errors.append(f"{sid} secretUrl must contain a secret reference")
+        if "apiKey" in ext and not re.fullmatch(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", ext["apiKey"]):
+            errors.append(f"{sid} apiKey must be a secret reference")
+        sr = ext.get("sessionRecovery")
+        if sr is not None and not (isinstance(sr, dict) and isinstance(sr.get("initTool"), str) and isinstance(sr.get("sessionBoundTools"), list)):
+            errors.append(f"{sid} sessionRecovery shape")
+    args = srv.get("args", [])
+    for i, arg in enumerate(args):
+        m = re.match(r"--?(authorization|auth|bearer|cookie|password|passwd|secret|token|api[-_]?key|credential)(?:=(.*))?$", arg, re.I)
+        if m:
+            v = m.group(2) if m.group(2) is not None else (args[i+1] if i+1 < len(args) else "")
+            if not re.search(r"\$\{\{\s*secrets\.[^}\s]+\s*\}\}", v): errors.append(f"{sid} plaintext credential argument {arg}")
 hooks = load("hooks.json")
 if set(hooks) != {"$schema","hooks"}: errors.append("hooks top-level")
 if hooks.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json": errors.append("hooks $schema")
@@ -50,6 +73,9 @@ if sorted(m["id"] for m in registry["mcps"]) != sorted(mcp["mcpServers"]): error
 if registry["hooks"] != [] and not hooks["hooks"]: errors.append("registry hooks mismatch")
 for m in registry["mcps"]:
     if not m.get("pinned"): errors.append(f"registry {m['id']} unpinned")
+    ext_text = json.dumps(mcp["mcpServers"][m["id"]].get("extensions", {}).get("com.akho.backend", {}))
+    for secret in m.get("secrets", []):
+        if f"secrets.{secret}" not in ext_text: errors.append(f"registry {m['id']} secret {secret} not referenced in com.akho.backend extension")
 if errors:
     print("FAIL"); [print(" -", e) for e in errors]; sys.exit(1)
 print(f"PASS skills={len(skills)} mcps={len(mcp['mcpServers'])} hooks={sum(len(v) for v in hooks['hooks'].values())}")
