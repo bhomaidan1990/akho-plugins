@@ -1,0 +1,55 @@
+import json, os, re, sys
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+def load(name):
+    with open(os.path.join(root, name)) as f: return json.load(f)
+errors = []
+plugin = load("plugin.json")
+if plugin.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json": errors.append("plugin $schema")
+allowed = {"$schema","name","displayName","version","description","author","homepage","repository","license","privacyPolicyUrl","termsOfServiceUrl","keywords","extensions"}
+for k in plugin:
+    if k not in allowed: errors.append(f"plugin unknown field {k}")
+name = plugin.get("name","")
+if not re.fullmatch(r"[a-z0-9]([a-z0-9.-]{0,62}[a-z0-9])?", name) or "--" in name or ".." in name: errors.append("plugin name")
+skills = sorted(os.listdir(os.path.join(root,"skills")))
+for s in skills:
+    p = os.path.join(root,"skills",s,"SKILL.md")
+    if not os.path.isfile(p): errors.append(f"skill {s} missing SKILL.md"); continue
+    text = open(p).read()
+    m = re.search(r"^name:\s*(\S+)", text, re.M)
+    if not m or m.group(1) != s: errors.append(f"skill {s} frontmatter name")
+    if not re.search(r"^description:", text, re.M): errors.append(f"skill {s} description")
+mcp = load("mcp.json")
+if set(mcp) != {"$schema","mcpServers"}: errors.append("mcp top-level")
+if mcp.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json": errors.append("mcp $schema")
+for sid, srv in mcp["mcpServers"].items():
+    t = srv.get("type")
+    if t == "stdio":
+        if set(srv) - {"type","command","args","env","cwd","extensions"}: errors.append(f"{sid} fields")
+        if not srv.get("command") or " " in srv["command"]: errors.append(f"{sid} command")
+    elif t in ("streamable-http","sse"):
+        if set(srv) - {"type","url","headers","extensions"}: errors.append(f"{sid} fields")
+        url = srv.get("url","")
+        if not re.match(r"https?://", url): errors.append(f"{sid} url")
+        if url.startswith("http://") and not re.match(r"http://(localhost|127\.0\.0\.1|\[::1\])[:/]", url): errors.append(f"{sid} non-loopback http")
+        for h, v in srv.get("headers",{}).items():
+            if "secret" in v.lower() or "bearer" in v.lower(): errors.append(f"{sid} secret header {h}")
+    else: errors.append(f"{sid} type")
+hooks = load("hooks.json")
+if set(hooks) != {"$schema","hooks"}: errors.append("hooks top-level")
+if hooks.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json": errors.append("hooks $schema")
+events = {"SessionStart","UserPromptSubmit","PreToolUse","PostToolUse","Stop"}
+for ev, handlers in hooks["hooks"].items():
+    if ev not in events: errors.append(f"hook event {ev}")
+    if not handlers: errors.append(f"hook {ev} empty")
+    for h in handlers:
+        if set(h) - {"command","args","extensions"}: errors.append(f"hook {ev} fields")
+        if not h.get("command") or " " in h["command"]: errors.append(f"hook {ev} command")
+registry = load("registry.json")
+if [s["name"] for s in registry["skills"]] != skills: errors.append("registry skills mismatch")
+if sorted(m["id"] for m in registry["mcps"]) != sorted(mcp["mcpServers"]): errors.append("registry mcps mismatch")
+if registry["hooks"] != [] and not hooks["hooks"]: errors.append("registry hooks mismatch")
+for m in registry["mcps"]:
+    if not m.get("pinned"): errors.append(f"registry {m['id']} unpinned")
+if errors:
+    print("FAIL"); [print(" -", e) for e in errors]; sys.exit(1)
+print(f"PASS skills={len(skills)} mcps={len(mcp['mcpServers'])} hooks={sum(len(v) for v in hooks['hooks'].values())}")

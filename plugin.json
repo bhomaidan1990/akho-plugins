@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "akho-plugins",
+  "displayName": "Akho Plugins",
+  "version": "0.1.0",
+  "description": "Skills, MCP server registry, and hooks for Akho, packaged per Agent Plugins 1.1.0.",
+  "author": {
+    "name": "Belal Hmedan",
+    "url": "https://github.com/bhomaidan1990"
+  },
+  "repository": "https://github.com/bhomaidan1990/akho-plugins",
+  "keywords": [
+    "akho",
+    "skills",
+    "mcp",
+    "hooks"
+  ],
+  "extensions": {
+    "com.akho.trust": {
+      "hooks": "Hooks execute local commands. No hook handler is enabled by default. A client must require explicit user trust before running any handler added here.",
+      "mcp": "MCP entries are pinned third-party registry entries, not vendored code. Secrets are never stored in this repo; clients resolve named secrets at connect time. Servers start disabled unless the registry entry says otherwise, and workspace trust still gates starting."
+    }
+  }
+}

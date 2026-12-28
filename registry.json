@@ -1,0 +1,156 @@
+{
+  "name": "akho-plugins",
+  "version": "0.1.0",
+  "spec": "1.1.0",
+  "skills": [
+    {
+      "name": "chrome-devtools",
+      "path": "skills/chrome-devtools/SKILL.md"
+    },
+    {
+      "name": "code-review",
+      "path": "skills/code-review/SKILL.md"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "path": "skills/diagnosing-bugs/SKILL.md"
+    },
+    {
+      "name": "ffmpeg",
+      "path": "skills/ffmpeg/SKILL.md"
+    },
+    {
+      "name": "grill-me",
+      "path": "skills/grill-me/SKILL.md"
+    },
+    {
+      "name": "handoff",
+      "path": "skills/handoff/SKILL.md"
+    },
+    {
+      "name": "hit-miss-pick",
+      "path": "skills/hit-miss-pick/SKILL.md"
+    },
+    {
+      "name": "lfm3",
+      "path": "skills/lfm3/SKILL.md"
+    },
+    {
+      "name": "multi-step-plan",
+      "path": "skills/multi-step-plan/SKILL.md"
+    },
+    {
+      "name": "penpot",
+      "path": "skills/penpot/SKILL.md"
+    },
+    {
+      "name": "ponytail",
+      "path": "skills/ponytail/SKILL.md"
+    },
+    {
+      "name": "ponytail-audit",
+      "path": "skills/ponytail-audit/SKILL.md"
+    },
+    {
+      "name": "ponytail-review",
+      "path": "skills/ponytail-review/SKILL.md"
+    },
+    {
+      "name": "prototype",
+      "path": "skills/prototype/SKILL.md"
+    },
+    {
+      "name": "random-pick",
+      "path": "skills/random-pick/SKILL.md"
+    },
+    {
+      "name": "research",
+      "path": "skills/research/SKILL.md"
+    },
+    {
+      "name": "tdd",
+      "path": "skills/tdd/SKILL.md"
+    }
+  ],
+  "mcps": [
+    {
+      "id": "blender-lab",
+      "title": "Blender Lab MCP",
+      "homepage": "https://www.blender.org/lab/mcp-server/",
+      "pinned": "dbbf836ad4b1025f14a2b3b504c43903f39e0b04",
+      "startDisabled": true,
+      "secrets": [],
+      "thirdParty": true
+    },
+    {
+      "id": "chrome-devtools",
+      "title": "Chrome DevTools",
+      "homepage": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "pinned": "1.17.0",
+      "startDisabled": true,
+      "secrets": [],
+      "thirdParty": true
+    },
+    {
+      "id": "crawl4ai",
+      "title": "Crawl4AI",
+      "homepage": "https://github.com/unclecode/crawl4ai",
+      "pinned": "hosted",
+      "startDisabled": true,
+      "secrets": [
+        "CRAWL4AI_API_KEY"
+      ],
+      "thirdParty": true
+    },
+    {
+      "id": "ffmpeg",
+      "title": "FFmpeg",
+      "homepage": "https://github.com/kajisho5/ffmpeg-skill",
+      "pinned": "5.5.0",
+      "startDisabled": true,
+      "secrets": [],
+      "thirdParty": true
+    },
+    {
+      "id": "penpot",
+      "title": "Penpot",
+      "homepage": "https://penpot.app",
+      "pinned": "self-hosted or hosted",
+      "startDisabled": true,
+      "secrets": [
+        "PENPOT_MCP_KEY"
+      ],
+      "thirdParty": true
+    },
+    {
+      "id": "github",
+      "title": "GitHub",
+      "homepage": "https://github.com/github/github-mcp-server",
+      "pinned": "hosted",
+      "startDisabled": true,
+      "secrets": [
+        "GITHUB_MCP_TOKEN"
+      ],
+      "thirdParty": true
+    },
+    {
+      "id": "next-ai-draw-io",
+      "title": "Next AI Draw.io",
+      "homepage": "https://github.com/DayuanJiang/next-ai-draw-io",
+      "pinned": "0.4.15",
+      "startDisabled": true,
+      "secrets": [],
+      "thirdParty": true
+    },
+    {
+      "id": "code-review-graph",
+      "title": "code-review-graph",
+      "homepage": "https://github.com/tirth8205/code-review-graph",
+      "pinned": "2.4.0.1",
+      "startDisabled": false,
+      "secrets": [],
+      "thirdParty": true
+    }
+  ],
+  "hooks": []
+}

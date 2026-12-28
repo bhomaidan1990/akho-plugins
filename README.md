@@ -1,0 +1,18 @@
+# Akho Plugins
+
+Skills, MCP server registry, and hooks for Akho, packaged per
+[Agent Plugins 1.1.0](https://agent-plugins.org).
+
+Layout: `plugin.json` manifest, `skills/` Agent Skills, `mcp.json` MCP
+server entries, `hooks.json` hook handlers, `registry.json` index with
+pinned versions, secret names, and start-disabled defaults.
+
+MCP entries are pinned third-party servers, not vendored code. Secrets are
+never stored here; clients resolve the named secrets at connect time.
+Servers start disabled unless `registry.json` says otherwise, and workspace
+trust still gates starting.
+
+Hooks execute local commands. No handler is enabled by default; see
+`hooks/README.md`.
+
+Validate: `python3 scripts/validate.py`
