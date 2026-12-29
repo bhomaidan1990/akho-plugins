@@ -8,7 +8,8 @@ server entries, `hooks.json` hook handlers, `registry.json` index with
 pinned versions, secret names, and start-disabled defaults.
 
 MCP entries are pinned third-party servers, not vendored code. Secrets are
-never stored here; clients resolve the named secrets at connect time.
+never stored here; `com.akho.backend` extensions hold secret references
+only and clients resolve the named secrets at connect time.
 Servers start disabled unless `registry.json` says otherwise, and workspace
 trust still gates starting.
 
