@@ -1,40 +1,40 @@
 {
-  "baselineHash": "c891f6ffbb9ead7b47c61e07cba8f4e7fdfcf7d9609a0dac71f13b4f96d8273c",
+  "baselineHash": "4d3230cbf816b61415188ebd3315775c313ed9d413d99495c3754c693915518b",
   "componentMap": [
     {
-      "commit": "4c36671c75fd4ae0aa83a72542d9b29c2136be20",
+      "commit": "8777ee09bc2842249a77f59a35d632b6e4187e40",
       "component": "frontend",
       "name": "akho-frontend",
-      "ref": "fix/open-frontend-issues",
+      "ref": "devel",
       "status": "ok"
     },
     {
-      "commit": "d92dfc24cf853667833e15448baf36205dbd7af7",
+      "commit": "d49f7847cabdca33108b41393311226b0e3bbe1b",
       "component": "backend",
       "name": "akho-backend",
-      "ref": "fix/fleet-evidence-local-origin",
-      "status": "unsupported"
-    },
-    {
-      "commit": "ae5b4b71cbf1770eadefd41ae00d2903508d3c73",
-      "component": "editor",
-      "name": "akho-code-editor",
-      "ref": "detached",
+      "ref": "devel",
       "status": "ok"
     },
     {
-      "commit": "f4277d195955f9ef1e9aad32475222e23ee5194f",
-      "component": "plugins",
-      "name": "akho-plugins",
-      "ref": "feat/upstream-reuse-stage7-baseline-drift",
-      "status": "unsupported"
+      "commit": "5387d156ee59c7170fdd5118763d9f205c369409",
+      "component": "editor",
+      "name": "akho-code-editor",
+      "ref": "devel",
+      "status": "ok"
     },
     {
-      "commit": "3685d008d01ac43ebf414ea7f777b89b2a547bc0",
+      "commit": "dd964bfb2269dc8b1507907a9c1ebe61832114ae",
+      "component": "plugins",
+      "name": "akho-plugins",
+      "ref": "fix/close-plugins-6-7",
+      "status": "ok"
+    },
+    {
+      "commit": "9fd2d38b14ee14741de02ac4ce28927ce09e9c97",
       "component": "inference",
       "name": "akho-inference",
       "ref": "devel",
-      "status": "unsupported"
+      "status": "ok"
     }
   ],
   "generatedBy": "scripts/architecture_baseline.py cross-repo, generated, never hand edited",
@@ -42,7 +42,7 @@
     "configHash": "ba8ef472794816982727feca146c1509cabbfb6d55f3e200c83a423dfcfa2cf1",
     "manifestHash": "3be46e63f597b7899fdd84cd21fdb07d43d1a7fe0453f8bbee4ba6c42799e46d",
     "registryHash": "f54432cd867f120468d446e8e5b6102873865908916253c65125744a9085b6e3",
-    "timestamp": "2027-01-02T09:41:29+01:00",
+    "timestamp": "2027-01-02T12:36:22+01:00",
     "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
   },
   "registry": {
@@ -131,8 +131,8 @@
   },
   "repos": [
     {
-      "baselineHash": "7ba2dd30489ba053b7463c3709391da3e14008f5ed11235172faea16941ad9b7",
-      "commit": "4c36671c75fd4ae0aa83a72542d9b29c2136be20",
+      "baselineHash": "9644be2642c785b41d3c18a17df69b1c7d2b53791646dfaadeccf1de75e38331",
+      "commit": "8777ee09bc2842249a77f59a35d632b6e4187e40",
       "component": "frontend",
       "confinedSources": [],
       "cycles": [
@@ -145,8 +145,6 @@
           "contracts/index.ts",
           "contracts/protocol/core.ts",
           "contracts/subagents/decompositionPlan.ts",
-          "contracts/subagents/orchestrationAvailability.ts",
-          "contracts/subagents/orchestrationRuntime.ts",
           "contracts/subagents/repairReplan.ts",
           "contracts/subagents/workerResult.ts",
           "contracts/tools/operations.ts"
@@ -845,10 +843,6 @@
           "contracts/index.ts"
         ],
         [
-          "contracts/subagents/orchestrationAvailability.ts",
-          "contracts/subagents/workerResult.ts"
-        ],
-        [
           "contracts/subagents/orchestrationRuntime.ts",
           "contracts/llm/modelRouter.ts"
         ],
@@ -1507,6 +1501,34 @@
         [
           "contracts/tools/toolSettings.test.ts",
           "contracts/tools/toolSettings.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/tools/builtIn.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/tools/mcpToolName.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/tools/permissions/autonomyPolicy.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/util/errorReport.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/util/ideUtils.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/util/messageContent.ts"
+        ],
+        [
+          "contracts/util/contracts66.test.ts",
+          "contracts/util/uri.ts"
         ],
         [
           "contracts/util/ideUtils.ts",
@@ -5198,6 +5220,10 @@
         ],
         [
           "src/pages/config/sections/CustomProviderSection.tsx",
+          "src/components/modelSelection/providerPriority.ts"
+        ],
+        [
+          "src/pages/config/sections/CustomProviderSection.tsx",
           "src/components/ui/Button.tsx"
         ],
         [
@@ -5359,6 +5385,10 @@
         [
           "src/pages/config/sections/McpSection.tsx",
           "src/pages/config/sections/mcpPresetRow.ts"
+        ],
+        [
+          "src/pages/config/sections/McpSection.tsx",
+          "src/pages/config/sections/swarmToolInventory.ts"
         ],
         [
           "src/pages/config/sections/McpSection.tsx",
@@ -5810,6 +5840,10 @@
         ],
         [
           "src/pages/config/sections/providers/ProvidersSection.tsx",
+          "src/components/modelSelection/providerPriority.ts"
+        ],
+        [
+          "src/pages/config/sections/providers/ProvidersSection.tsx",
           "src/components/ui/Button.tsx"
         ],
         [
@@ -5843,6 +5877,10 @@
         [
           "src/pages/config/sections/providers/providerDashboard.ts",
           "src/components/modelSelection/providerPriority.ts"
+        ],
+        [
+          "src/pages/config/sections/swarmToolInventory.test.ts",
+          "src/pages/config/sections/swarmToolInventory.ts"
         ],
         [
           "src/pages/dashboard.tsx",
@@ -8569,7 +8607,8 @@
           "src/util/test/unhandledErrorFilter.ts"
         ]
       ],
-      "files": 808,
+      "excludedAssets": [],
+      "files": 812,
       "hotspotRanking": {
         "formula": "lines + 25*(inbound+outbound) + 10*complexityFindings",
         "semantics": "hotspot ranking, not a complexity score",
@@ -8579,11 +8618,11 @@
         {
           "complexityFindings": 0,
           "inbound": 9,
-          "lines": 4547,
+          "lines": 4565,
           "outbound": 11,
           "path": "src/redux/thunks/startPlanImplementation.ts",
           "rank": 1,
-          "score": 5047
+          "score": 5065
         },
         {
           "complexityFindings": 0,
@@ -8597,11 +8636,11 @@
         {
           "complexityFindings": 0,
           "inbound": 69,
-          "lines": 2457,
+          "lines": 2461,
           "outbound": 9,
           "path": "contracts/index.ts",
           "rank": 3,
-          "score": 4407
+          "score": 4411
         },
         {
           "complexityFindings": 0,
@@ -8633,11 +8672,11 @@
         {
           "complexityFindings": 0,
           "inbound": 102,
-          "lines": 446,
+          "lines": 668,
           "outbound": 3,
           "path": "src/context/IdeMessenger.tsx",
           "rank": 7,
-          "score": 3071
+          "score": 3293
         },
         {
           "complexityFindings": 0,
@@ -8651,11 +8690,11 @@
         {
           "complexityFindings": 0,
           "inbound": 11,
-          "lines": 1202,
+          "lines": 1200,
           "outbound": 48,
           "path": "src/pages/gui/Chat.tsx",
           "rank": 9,
-          "score": 2677
+          "score": 2675
         },
         {
           "complexityFindings": 0,
@@ -8687,11 +8726,11 @@
         {
           "complexityFindings": 0,
           "inbound": 7,
-          "lines": 1653,
+          "lines": 1649,
           "outbound": 7,
           "path": "src/redux/thunks/evaluateToolPolicies.ts",
           "rank": 13,
-          "score": 2003
+          "score": 1999
         },
         {
           "complexityFindings": 0,
@@ -8732,11 +8771,11 @@
         {
           "complexityFindings": 0,
           "inbound": 2,
-          "lines": 1409,
-          "outbound": 15,
+          "lines": 1438,
+          "outbound": 16,
           "path": "src/pages/config/sections/McpSection.tsx",
           "rank": 18,
-          "score": 1834
+          "score": 1888
         },
         {
           "complexityFindings": 0,
@@ -8750,16 +8789,16 @@
         {
           "complexityFindings": 0,
           "inbound": 3,
-          "lines": 1645,
+          "lines": 1644,
           "outbound": 3,
           "path": "src/pages/gui/ToolCallDiv/WorkerRows.tsx",
           "rank": 20,
-          "score": 1795
+          "score": 1794
         }
       ],
       "modules": [
         {
-          "files": 20,
+          "files": 21,
           "name": "(root)"
         },
         {
@@ -8771,7 +8810,7 @@
           "name": "benchmark"
         },
         {
-          "files": 173,
+          "files": 174,
           "name": "contracts"
         },
         {
@@ -8791,26 +8830,26 @@
           "name": "scripts"
         },
         {
-          "files": 531,
+          "files": 533,
           "name": "src"
         }
       ],
       "name": "akho-frontend",
       "provenance": {
-        "configHash": "2198c577e0d4dba330faad8866eac16af160325d5e6175ffe2ae8eae8d832f93",
+        "configHash": "94056622b8e3cf301e0f135ad85758f3b261b0c9c956d1da0e28f0eb3efa3f19",
         "dirty": false,
-        "ref": "fix/open-frontend-issues",
-        "repoCommit": "4c36671c75fd4ae0aa83a72542d9b29c2136be20",
-        "timestamp": "2027-01-02T07:24:24+01:00",
+        "ref": "devel",
+        "repoCommit": "8777ee09bc2842249a77f59a35d632b6e4187e40",
+        "timestamp": "2027-01-02T12:36:22+01:00",
         "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
       },
-      "sources": 724,
+      "sources": 727,
       "status": "ok",
       "unsupported": []
     },
     {
-      "baselineHash": "37cc9eea20ca5f2c6cd3c22d6398e612f6b72e6d1d17f16db5ffc2307a1342b6",
-      "commit": "d92dfc24cf853667833e15448baf36205dbd7af7",
+      "baselineHash": "bbf54b00425ab6930c1d0e1b25507326500389029d4ac5740acfe0f888d2f623",
+      "commit": "d49f7847cabdca33108b41393311226b0e3bbe1b",
       "component": "backend",
       "confinedSources": [],
       "cycles": [
@@ -8843,6 +8882,7 @@
           "internal/subagents/orchestrationAvailability.ts",
           "internal/subagents/orchestrationRuntime.ts",
           "internal/subagents/repairReplan.ts",
+          "internal/subagents/sequentialExecution.ts",
           "internal/subagents/workerResult.ts",
           "internal/tools/operations.ts"
         ],
@@ -10695,6 +10735,10 @@
         ],
         [
           "context/mcp/MCPConnection.vitest.ts",
+          "context/mcp/mcpAdapter.ts"
+        ],
+        [
+          "context/mcp/MCPConnection.vitest.ts",
           "context/mcp/resolveMcpSecrets.ts"
         ],
         [
@@ -11210,6 +11254,10 @@
           "context/retrieval/benchmark/evaluate.mjs"
         ],
         [
+          "context/retrieval/benchmark/evaluate.vitest.ts",
+          "context/retrieval/benchmark/manifest.json"
+        ],
+        [
           "context/retrieval/llmSelectChunks.ts",
           "context/retrieval/util.ts"
         ],
@@ -11236,6 +11284,10 @@
         [
           "context/retrieval/localRetrieval.vitest.ts",
           "config/util.ts"
+        ],
+        [
+          "context/retrieval/localRetrieval.vitest.ts",
+          "context/retrieval/referenceCorpora.ts"
         ],
         [
           "context/retrieval/localRetrieval.vitest.ts",
@@ -11382,6 +11434,14 @@
           "util/parameters.ts"
         ],
         [
+          "context/retrieval/referenceCorpora.ts",
+          "util/pathToUri.ts"
+        ],
+        [
+          "context/retrieval/referenceCorpora.vitest.ts",
+          "context/retrieval/referenceCorpora.ts"
+        ],
+        [
           "context/retrieval/repoMapRequest.ts",
           "config/util.ts"
         ],
@@ -11415,6 +11475,10 @@
         ],
         [
           "context/retrieval/retrieval.ts",
+          "context/retrieval/referenceCorpora.ts"
+        ],
+        [
+          "context/retrieval/retrieval.ts",
           "internal/util/uri.ts"
         ],
         [
@@ -11428,6 +11492,18 @@
         [
           "context/retrieval/retrieval.ts",
           "util/parameters.ts"
+        ],
+        [
+          "context/retrieval/taskEvidence.vitest.ts",
+          "context/retrieval/taskEvidence.ts"
+        ],
+        [
+          "context/retrieval/taskEvidence.vitest.ts",
+          "host/engine/NodeIde.ts"
+        ],
+        [
+          "context/retrieval/taskEvidence.vitest.ts",
+          "util/grepSearch.ts"
         ],
         [
           "context/retrieval/util.ts",
@@ -11595,6 +11671,10 @@
         ],
         [
           "core.ts",
+          "internal/tools/mcpArgumentValidation.ts"
+        ],
+        [
+          "core.ts",
           "internal/tools/operations.ts"
         ],
         [
@@ -11759,6 +11839,10 @@
         ],
         [
           "core.ts",
+          "subagents/sequentialExecutor.ts"
+        ],
+        [
+          "core.ts",
           "subagents/worktree.ts"
         ],
         [
@@ -11768,6 +11852,10 @@
         [
           "core.ts",
           "tools/callTool.ts"
+        ],
+        [
+          "core.ts",
+          "tools/implementations/delegateResearch.ts"
         ],
         [
           "core.ts",
@@ -12256,6 +12344,14 @@
         [
           "host/engine/NodeIde.ts",
           "shared/contracts/envelope.ts"
+        ],
+        [
+          "host/engine/NodeIdePinnedReference.vitest.ts",
+          "host/engine/NodeIde.ts"
+        ],
+        [
+          "host/engine/NodeIdePinnedReference.vitest.ts",
+          "host/security/workspaceFsPolicy.ts"
         ],
         [
           "host/engine/applyEdits.ts",
@@ -13178,6 +13274,10 @@
           "internal/llm/modelRouter.ts"
         ],
         [
+          "internal/llm/modelSelection.vitest.ts",
+          "internal/llm/modelSelection.ts"
+        ],
+        [
           "internal/llm/rules/getSystemMessageWithRules.ts",
           "internal/index.ts"
         ],
@@ -13304,6 +13404,10 @@
         [
           "internal/protocol/core.ts",
           "internal/subagents/repairReplan.ts"
+        ],
+        [
+          "internal/protocol/core.ts",
+          "internal/subagents/sequentialExecution.ts"
         ],
         [
           "internal/protocol/core.ts",
@@ -13682,6 +13786,14 @@
           "internal/index.ts"
         ],
         [
+          "internal/tools/definitions/agentReach.ts",
+          "internal/index.ts"
+        ],
+        [
+          "internal/tools/definitions/agentReach.ts",
+          "internal/tools/builtIn.ts"
+        ],
+        [
           "internal/tools/definitions/browser.ts",
           "internal/contracts/browser.ts"
         ],
@@ -13799,6 +13911,10 @@
         ],
         [
           "internal/tools/definitions/index.ts",
+          "internal/tools/definitions/agentReach.ts"
+        ],
+        [
+          "internal/tools/definitions/index.ts",
           "internal/tools/definitions/browser.ts"
         ],
         [
@@ -13892,6 +14008,10 @@
         [
           "internal/tools/definitions/index.ts",
           "internal/tools/definitions/readSkill.ts"
+        ],
+        [
+          "internal/tools/definitions/index.ts",
+          "internal/tools/definitions/referenceCorpus.ts"
         ],
         [
           "internal/tools/definitions/index.ts",
@@ -14031,6 +14151,14 @@
         ],
         [
           "internal/tools/definitions/readSkill.ts",
+          "internal/tools/builtIn.ts"
+        ],
+        [
+          "internal/tools/definitions/referenceCorpus.ts",
+          "internal/index.ts"
+        ],
+        [
+          "internal/tools/definitions/referenceCorpus.ts",
           "internal/tools/builtIn.ts"
         ],
         [
@@ -14407,6 +14535,10 @@
         ],
         [
           "llm/index.ts",
+          "internal/llm/localInference.ts"
+        ],
+        [
+          "llm/index.ts",
           "internal/llm/modelSelection.ts"
         ],
         [
@@ -14607,6 +14739,10 @@
         ],
         [
           "llm/llms/LlamaRack.vitest.ts",
+          "internal/llm/localInference.ts"
+        ],
+        [
+          "llm/llms/LlamaRack.vitest.ts",
           "llm/llms/LlamaRack.ts"
         ],
         [
@@ -14652,6 +14788,10 @@
         [
           "llm/llms/OpenAI.test.ts",
           "llm/llms/OpenAI.ts"
+        ],
+        [
+          "llm/llms/OpenAI.ts",
+          "internal/llm/localInference.ts"
         ],
         [
           "llm/llms/OpenAI.ts",
@@ -15040,6 +15180,10 @@
         [
           "llm/openai-adapters/fetch/fetch.ts",
           "config/yaml-schema/index.ts"
+        ],
+        [
+          "llm/openai-adapters/fetch/fetch.ts",
+          "internal/llm/localInference.ts"
         ],
         [
           "llm/openai-adapters/fetch/fetch.ts",
@@ -15578,12 +15722,20 @@
           "modules/context/assembly.ts"
         ],
         [
+          "modules/context/backlogEvaluation.vitest.ts",
+          "modules/context/backlogEvaluation.ts"
+        ],
+        [
           "modules/context/index.ts",
           "modules/context/assembly.ts"
         ],
         [
           "modules/context/index.ts",
           "modules/context/window.ts"
+        ],
+        [
+          "modules/context/ports.ts",
+          "internal/contracts/memory.ts"
         ],
         [
           "modules/context/ports.ts",
@@ -15639,6 +15791,22 @@
         ],
         [
           "modules/orchestration/index.ts",
+          "modules/orchestration/ledger.ts"
+        ],
+        [
+          "modules/orchestration/index.ts",
+          "modules/orchestration/ledgerProjection.ts"
+        ],
+        [
+          "modules/orchestration/index.ts",
+          "modules/orchestration/phaseWorkflow.ts"
+        ],
+        [
+          "modules/orchestration/index.ts",
+          "modules/orchestration/phaseWorkflowEntrypoint.ts"
+        ],
+        [
+          "modules/orchestration/index.ts",
           "modules/orchestration/planAct.ts"
         ],
         [
@@ -15655,6 +15823,10 @@
         ],
         [
           "modules/orchestration/index.ts",
+          "modules/orchestration/stallDetection.ts"
+        ],
+        [
+          "modules/orchestration/index.ts",
           "modules/orchestration/transitions.ts"
         ],
         [
@@ -15664,6 +15836,46 @@
         [
           "modules/orchestration/index.ts",
           "modules/orchestration/verification.ts"
+        ],
+        [
+          "modules/orchestration/index.ts",
+          "modules/orchestration/workerIsolation.ts"
+        ],
+        [
+          "modules/orchestration/ledger.ts",
+          "modules/orchestration/graph.ts"
+        ],
+        [
+          "modules/orchestration/ledger.ts",
+          "modules/orchestration/types.ts"
+        ],
+        [
+          "modules/orchestration/ledger.vitest.ts",
+          "modules/orchestration/ledger.ts"
+        ],
+        [
+          "modules/orchestration/ledger.vitest.ts",
+          "modules/orchestration/ledgerProjection.ts"
+        ],
+        [
+          "modules/orchestration/ledger.vitest.ts",
+          "modules/orchestration/planAct.ts"
+        ],
+        [
+          "modules/orchestration/ledger.vitest.ts",
+          "modules/orchestration/stallDetection.ts"
+        ],
+        [
+          "modules/orchestration/ledger.vitest.ts",
+          "subagents/journal.ts"
+        ],
+        [
+          "modules/orchestration/ledgerProjection.ts",
+          "modules/orchestration/stallDetection.ts"
+        ],
+        [
+          "modules/orchestration/ledgerProjection.ts",
+          "subagents/journal.ts"
         ],
         [
           "modules/orchestration/orchestration.vitest.ts",
@@ -15698,6 +15910,46 @@
           "subagents/journal.ts"
         ],
         [
+          "modules/orchestration/phaseWorkflow.ts",
+          "internal/subagents/decompositionPlan.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.ts",
+          "modules/orchestration/planAct.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.ts",
+          "subagents/sequentialExecutor.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.vitest.ts",
+          "modules/orchestration/phaseWorkflow.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.vitest.ts",
+          "modules/orchestration/phaseWorkflowEntrypoint.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.vitest.ts",
+          "modules/orchestration/planAct.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.vitest.ts",
+          "subagents/journal.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflow.vitest.ts",
+          "subagents/sequentialExecutor.ts"
+        ],
+        [
+          "modules/orchestration/phaseWorkflowEntrypoint.ts",
+          "modules/orchestration/phaseWorkflow.ts"
+        ],
+        [
+          "modules/orchestration/planAct.ts",
+          "internal/llm/modelRouter.ts"
+        ],
+        [
           "modules/orchestration/planAct.ts",
           "internal/subagents/decompositionPlan.ts"
         ],
@@ -15715,7 +15967,23 @@
         ],
         [
           "modules/orchestration/planAct.ts",
+          "modules/orchestration/ledger.ts"
+        ],
+        [
+          "modules/orchestration/planAct.ts",
+          "modules/orchestration/ledgerProjection.ts"
+        ],
+        [
+          "modules/orchestration/planAct.ts",
+          "modules/orchestration/stallDetection.ts"
+        ],
+        [
+          "modules/orchestration/planAct.ts",
           "modules/orchestration/types.ts"
+        ],
+        [
+          "modules/orchestration/planAct.ts",
+          "modules/orchestration/workerIsolation.ts"
         ],
         [
           "modules/orchestration/planAct.ts",
@@ -15727,7 +15995,15 @@
         ],
         [
           "modules/orchestration/planAct.vitest.ts",
+          "internal/tools/permissions/permissionModes.ts"
+        ],
+        [
+          "modules/orchestration/planAct.vitest.ts",
           "modules/orchestration/planAct.ts"
+        ],
+        [
+          "modules/orchestration/planAct.vitest.ts",
+          "modules/orchestration/workerIsolation.ts"
         ],
         [
           "modules/orchestration/planAct.vitest.ts",
@@ -15760,6 +16036,46 @@
         [
           "modules/orchestration/verification.ts",
           "modules/orchestration/types.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.ts",
+          "internal/llm/modelRouter.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.ts",
+          "internal/subagents/workerResult.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.ts",
+          "internal/tools/permissions/permissionModes.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "internal/llm/modelRouter.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "internal/tools/permissions/permissionModes.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "modules/orchestration/planAct.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "modules/orchestration/workerIsolation.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "subagents/journal.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "subagents/sequentialExecutor.ts"
+        ],
+        [
+          "modules/orchestration/workerIsolation.vitest.ts",
+          "subagents/toolExecutor.ts"
         ],
         [
           "modules/workspaces/index.ts",
@@ -16263,6 +16579,10 @@
         ],
         [
           "server/bootstrap/container.ts",
+          "host/main/browser/browserBroker.ts"
+        ],
+        [
+          "server/bootstrap/container.ts",
           "host/main/bundledSkills.ts"
         ],
         [
@@ -16426,6 +16746,14 @@
           "internal/subagents/workerResult.ts"
         ],
         [
+          "server/bootstrap/workerIsolationFs.vitest.ts",
+          "host/security/workspaceFsPolicy.ts"
+        ],
+        [
+          "server/bootstrap/workerIsolationFs.vitest.ts",
+          "modules/orchestration/workerIsolation.ts"
+        ],
+        [
           "server/main.ts",
           "server/bootstrap/application.ts"
         ],
@@ -16551,11 +16879,19 @@
         ],
         [
           "subagents/journal.vitest.ts",
+          "internal/llm/localInference.ts"
+        ],
+        [
+          "subagents/journal.vitest.ts",
           "subagents/journal.ts"
         ],
         [
           "subagents/localDelegationRunner.ts",
           "context/mcp/MCPManagerSingleton.ts"
+        ],
+        [
+          "subagents/localDelegationRunner.ts",
+          "context/mcp/mcpAdapter.ts"
         ],
         [
           "subagents/localDelegationRunner.ts",
@@ -16615,6 +16951,10 @@
         ],
         [
           "subagents/localDelegationRunner.vitest.ts",
+          "subagents/journal.ts"
+        ],
+        [
+          "subagents/localDelegationRunner.vitest.ts",
           "subagents/localDelegationRunner.ts"
         ],
         [
@@ -16644,6 +16984,10 @@
         [
           "subagents/orchestrator.ts",
           "internal/index.ts"
+        ],
+        [
+          "subagents/orchestrator.ts",
+          "internal/llm/localInference.ts"
         ],
         [
           "subagents/orchestrator.ts",
@@ -16679,6 +17023,10 @@
         ],
         [
           "subagents/orchestrator.vitest.ts",
+          "internal/llm/localInference.ts"
+        ],
+        [
+          "subagents/orchestrator.vitest.ts",
           "internal/llm/modelOrigin.ts"
         ],
         [
@@ -16711,11 +17059,19 @@
         ],
         [
           "subagents/registry.vitest.ts",
+          "subagents/journal.ts"
+        ],
+        [
+          "subagents/registry.vitest.ts",
           "subagents/registry.ts"
         ],
         [
           "subagents/sequentialExecutor.ts",
           "internal/index.ts"
+        ],
+        [
+          "subagents/sequentialExecutor.ts",
+          "internal/llm/modelRouter.ts"
         ],
         [
           "subagents/sequentialExecutor.ts",
@@ -16747,6 +17103,10 @@
         ],
         [
           "subagents/sequentialExecutor.ts",
+          "subagents/journal.ts"
+        ],
+        [
+          "subagents/sequentialExecutor.ts",
           "subagents/orchestrator.ts"
         ],
         [
@@ -16768,6 +17128,10 @@
         [
           "subagents/sequentialExecutor.vitest.ts",
           "internal/subagents/workerResult.ts"
+        ],
+        [
+          "subagents/sequentialExecutor.vitest.ts",
+          "subagents/journal.ts"
         ],
         [
           "subagents/sequentialExecutor.vitest.ts",
@@ -17159,6 +17523,10 @@
         ],
         [
           "tools/callTool.ts",
+          "tools/implementations/agentReach.ts"
+        ],
+        [
+          "tools/callTool.ts",
           "tools/implementations/browser.ts"
         ],
         [
@@ -17243,6 +17611,10 @@
         ],
         [
           "tools/callTool.ts",
+          "tools/implementations/referenceCorpus.ts"
+        ],
+        [
+          "tools/callTool.ts",
           "tools/implementations/renameFile.ts"
         ],
         [
@@ -17315,6 +17687,10 @@
         ],
         [
           "tools/definitions/index.ts",
+          "internal/tools/definitions/agentReach.ts"
+        ],
+        [
+          "tools/definitions/index.ts",
           "internal/tools/definitions/browser.ts"
         ],
         [
@@ -17380,6 +17756,10 @@
         [
           "tools/definitions/index.ts",
           "internal/tools/definitions/readImage.ts"
+        ],
+        [
+          "tools/definitions/index.ts",
+          "internal/tools/definitions/referenceCorpus.ts"
         ],
         [
           "tools/definitions/index.ts",
@@ -17642,6 +18022,10 @@
           "tools/implementations/delegateWrite.ts"
         ],
         [
+          "tools/implementations/agentReach.vitest.ts",
+          "tools/implementations/agentReach.ts"
+        ],
+        [
           "tools/implementations/browser.ts",
           "internal/contracts/browser.ts"
         ],
@@ -17764,6 +18148,10 @@
         [
           "tools/implementations/delegateResearch.ts",
           "modules/orchestration/planAct.ts"
+        ],
+        [
+          "tools/implementations/delegateResearch.ts",
+          "modules/orchestration/workerIsolation.ts"
         ],
         [
           "tools/implementations/delegateResearch.ts",
@@ -17896,6 +18284,10 @@
         [
           "tools/implementations/delegateWrite.ts",
           "subagents/orchestrator.ts"
+        ],
+        [
+          "tools/implementations/delegateWrite.ts",
+          "subagents/registry.ts"
         ],
         [
           "tools/implementations/delegateWrite.ts",
@@ -18108,6 +18500,10 @@
         [
           "tools/implementations/lsTool.vitest.ts",
           "tools/implementations/lsTool.ts"
+        ],
+        [
+          "tools/implementations/memory.ts",
+          "internal/contracts/memory.ts"
         ],
         [
           "tools/implementations/memory.ts",
@@ -18384,6 +18780,14 @@
         [
           "tools/implementations/readSkill.ts",
           "tools/parseArgs.ts"
+        ],
+        [
+          "tools/implementations/referenceCorpus.ts",
+          "context/retrieval/referenceCorpora.ts"
+        ],
+        [
+          "tools/implementations/referenceCorpus.ts",
+          "tools/implementations/index.ts"
         ],
         [
           "tools/implementations/renameFile.ts",
@@ -19474,7 +19878,14 @@
           "vitest.config.ts"
         ]
       ],
-      "files": 1416,
+      "excludedAssets": [
+        {
+          "bytes": 22972370,
+          "path": "models/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+          "reason": "oversized-non-source-asset-not-captured"
+        }
+      ],
+      "files": 1441,
       "hotspotRanking": {
         "formula": "lines + 25*(inbound+outbound) + 10*complexityFindings",
         "semantics": "hotspot ranking, not a complexity score",
@@ -19493,20 +19904,20 @@
         {
           "complexityFindings": 0,
           "inbound": 2,
-          "lines": 2487,
-          "outbound": 102,
+          "lines": 2514,
+          "outbound": 105,
           "path": "core.ts",
           "rank": 2,
-          "score": 5087
+          "score": 5189
         },
         {
           "complexityFindings": 0,
-          "inbound": 87,
-          "lines": 2365,
+          "inbound": 89,
+          "lines": 2416,
           "outbound": 11,
           "path": "internal/index.ts",
           "rank": 3,
-          "score": 4815
+          "score": 4916
         },
         {
           "complexityFindings": 0,
@@ -19519,21 +19930,21 @@
         },
         {
           "complexityFindings": 0,
-          "inbound": 16,
-          "lines": 2273,
-          "outbound": 62,
-          "path": "tools/callTool.ts",
+          "inbound": 5,
+          "lines": 3578,
+          "outbound": 25,
+          "path": "tools/implementations/delegateResearch.ts",
           "rank": 5,
-          "score": 4223
+          "score": 4328
         },
         {
           "complexityFindings": 0,
-          "inbound": 4,
-          "lines": 3132,
-          "outbound": 24,
-          "path": "tools/implementations/delegateResearch.ts",
+          "inbound": 16,
+          "lines": 2284,
+          "outbound": 64,
+          "path": "tools/callTool.ts",
           "rank": 6,
-          "score": 3832
+          "score": 4284
         },
         {
           "complexityFindings": 0,
@@ -19556,29 +19967,38 @@
         {
           "complexityFindings": 0,
           "inbound": 9,
-          "lines": 2926,
-          "outbound": 9,
+          "lines": 2982,
+          "outbound": 10,
           "path": "subagents/orchestrator.ts",
           "rank": 9,
-          "score": 3376
+          "score": 3457
         },
         {
           "complexityFindings": 0,
-          "inbound": 1,
-          "lines": 2695,
+          "inbound": 2,
+          "lines": 2736,
           "outbound": 5,
           "path": "host/main/browser/browserBroker.ts",
           "rank": 10,
-          "score": 2845
+          "score": 2911
         },
         {
           "complexityFindings": 0,
           "inbound": 0,
-          "lines": 2679,
-          "outbound": 5,
+          "lines": 2741,
+          "outbound": 6,
           "path": "subagents/orchestrator.vitest.ts",
           "rank": 11,
-          "score": 2804
+          "score": 2891
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 36,
+          "lines": 1871,
+          "outbound": 4,
+          "path": "internal/subagents/workerResult.ts",
+          "rank": 12,
+          "score": 2871
         },
         {
           "complexityFindings": 0,
@@ -19586,17 +20006,17 @@
           "lines": 2591,
           "outbound": 6,
           "path": "tools/callTool.mcp.vitest.ts",
-          "rank": 12,
+          "rank": 13,
           "score": 2741
         },
         {
           "complexityFindings": 0,
-          "inbound": 35,
-          "lines": 1761,
-          "outbound": 4,
-          "path": "internal/subagents/workerResult.ts",
-          "rank": 13,
-          "score": 2736
+          "inbound": 0,
+          "lines": 2459,
+          "outbound": 7,
+          "path": "tools/implementations/delegateResearch.vitest.ts",
+          "rank": 14,
+          "score": 2634
         },
         {
           "complexityFindings": 0,
@@ -19604,35 +20024,44 @@
           "lines": 2616,
           "outbound": 0,
           "path": "vendor/modules/@xenova/transformers/types/pipelines.d.ts",
-          "rank": 14,
+          "rank": 15,
           "score": 2616
         },
         {
           "complexityFindings": 0,
-          "inbound": 0,
-          "lines": 2293,
-          "outbound": 7,
-          "path": "tools/implementations/delegateResearch.vitest.ts",
-          "rank": 15,
-          "score": 2468
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 4,
-          "lines": 2282,
-          "outbound": 1,
-          "path": "internal/tools/mcpArgumentValidation.ts",
-          "rank": 16,
-          "score": 2407
-        },
-        {
-          "complexityFindings": 0,
           "inbound": 13,
-          "lines": 2013,
+          "lines": 2229,
           "outbound": 2,
           "path": "internal/subagents/multiMachineInference.ts",
+          "rank": 16,
+          "score": 2604
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 21,
+          "lines": 1881,
+          "outbound": 6,
+          "path": "subagents/journal.ts",
           "rank": 17,
-          "score": 2388
+          "score": 2556
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 5,
+          "lines": 2291,
+          "outbound": 1,
+          "path": "internal/tools/mcpArgumentValidation.ts",
+          "rank": 18,
+          "score": 2441
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 5,
+          "lines": 1902,
+          "outbound": 13,
+          "path": "llm/index.ts",
+          "rank": 19,
+          "score": 2352
         },
         {
           "complexityFindings": 0,
@@ -19640,31 +20069,13 @@
           "lines": 1965,
           "outbound": 5,
           "path": "llm/llms/Ollama.ts",
-          "rank": 18,
-          "score": 2340
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 5,
-          "lines": 1896,
-          "outbound": 12,
-          "path": "llm/index.ts",
-          "rank": 19,
-          "score": 2321
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 13,
-          "lines": 1807,
-          "outbound": 6,
-          "path": "subagents/journal.ts",
           "rank": 20,
-          "score": 2282
+          "score": 2340
         }
       ],
       "modules": [
         {
-          "files": 24,
+          "files": 25,
           "name": "(root)"
         },
         {
@@ -19696,7 +20107,7 @@
           "name": "config"
         },
         {
-          "files": 67,
+          "files": 72,
           "name": "context"
         },
         {
@@ -19724,7 +20135,7 @@
           "name": "edit"
         },
         {
-          "files": 49,
+          "files": 50,
           "name": "host"
         },
         {
@@ -19736,7 +20147,7 @@
           "name": "infrastructure"
         },
         {
-          "files": 217,
+          "files": 220,
           "name": "internal"
         },
         {
@@ -19752,7 +20163,7 @@
           "name": "models"
         },
         {
-          "files": 46,
+          "files": 57,
           "name": "modules"
         },
         {
@@ -19780,7 +20191,7 @@
           "name": "scripts"
         },
         {
-          "files": 15,
+          "files": 16,
           "name": "server"
         },
         {
@@ -19800,7 +20211,7 @@
           "name": "test"
         },
         {
-          "files": 121,
+          "files": 124,
           "name": "tools"
         },
         {
@@ -19822,621 +20233,654 @@
       ],
       "name": "akho-backend",
       "provenance": {
-        "configHash": "2198c577e0d4dba330faad8866eac16af160325d5e6175ffe2ae8eae8d832f93",
+        "configHash": "94056622b8e3cf301e0f135ad85758f3b261b0c9c956d1da0e28f0eb3efa3f19",
         "dirty": false,
-        "ref": "fix/fleet-evidence-local-origin",
-        "repoCommit": "d92dfc24cf853667833e15448baf36205dbd7af7",
-        "timestamp": "2027-01-02T08:39:58+00:00",
+        "ref": "devel",
+        "repoCommit": "d49f7847cabdca33108b41393311226b0e3bbe1b",
+        "timestamp": "2027-01-02T12:35:36+01:00",
         "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
       },
-      "sources": 1238,
-      "status": "unsupported",
-      "unsupported": [
-        {
-          "detail": "tracked blob over 16MiB: models/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
-          "paths": [
-            "models/all-MiniLM-L6-v2/onnx/model_quantized.onnx"
-          ],
-          "reason": "capture-limit"
-        }
-      ]
+      "sources": 1265,
+      "status": "ok",
+      "unsupported": []
     },
     {
-      "baselineHash": "ad30b2886c65ee6df479170f5fbe0d608adc656fe434d8becef317a43e28a5d2",
-      "commit": "ae5b4b71cbf1770eadefd41ae00d2903508d3c73",
+      "baselineHash": "d5c18efed69efc8a286e5585bae1cb20a21444a96aca843407de4a8668f60c87",
+      "commit": "5387d156ee59c7170fdd5118763d9f205c369409",
       "component": "editor",
       "confinedSources": [],
       "cycles": [],
       "edges": [
         [
-          "autocomplete.test.ts",
-          "autocomplete.ts"
+          "designConformance.test.ts",
+          "src/features/editor/autocomplete.ts"
         ],
         [
           "designConformance.test.ts",
-          "autocomplete.ts"
+          "src/features/planning/planPanel.ts"
         ],
         [
-          "designConformance.test.ts",
-          "planPanel.ts"
+          "src/features/diagnostics/diagnostics.test.ts",
+          "src/features/diagnostics/diagnostics.ts"
         ],
         [
-          "diagnostics.test.ts",
-          "diagnostics.ts"
+          "src/features/diagnostics/diagnostics.ts",
+          "src/features/diagnostics/problems.ts"
         ],
         [
-          "diagnostics.ts",
-          "dom.ts"
+          "src/features/diagnostics/diagnostics.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "diagnostics.ts",
-          "hostApi.ts"
+          "src/features/diagnostics/diagnostics.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "diagnostics.ts",
-          "problems.ts"
+          "src/features/diagnostics/problems.test.ts",
+          "src/features/diagnostics/problems.ts"
         ],
         [
-          "editorGroupViewState.test.ts",
-          "editorGroupViewState.ts"
+          "src/features/editor/autocomplete.test.ts",
+          "src/features/editor/autocomplete.ts"
         ],
         [
-          "editorGroups.test.ts",
-          "editorGroups.ts"
+          "src/features/editor/autocomplete.ts",
+          "src/features/editor/editorTabs.ts"
         ],
         [
-          "editorPreferences.test.ts",
-          "editorPreferences.ts"
+          "src/features/editor/autocomplete.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "editorTabs.test.ts",
-          "editorTabs.ts"
+          "src/features/editor/editorGroupViewState.test.ts",
+          "src/features/editor/editorGroupViewState.ts"
         ],
         [
-          "editorTabs.ts",
-          "dom.ts"
+          "src/features/editor/editorGroups.test.ts",
+          "src/features/editor/editorGroups.ts"
         ],
         [
-          "editorTabs.ts",
-          "editorGroupViewState.ts"
+          "src/features/editor/editorPreferences.test.ts",
+          "src/features/editor/editorPreferences.ts"
         ],
         [
-          "editorTabs.ts",
-          "editorGroups.ts"
+          "src/features/editor/editorTabs.test.ts",
+          "src/features/editor/editorTabs.ts"
         ],
         [
-          "editorTabs.ts",
-          "gentle.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/editor/editorGroupViewState.ts"
         ],
         [
-          "editorTabs.ts",
-          "hostApi.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/editor/editorGroups.ts"
         ],
         [
-          "editorTabs.ts",
-          "icons.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/editor/navigationHistory.ts"
         ],
         [
-          "editorTabs.ts",
-          "navigationHistory.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/editor/pdfPreview.ts"
         ],
         [
-          "editorTabs.ts",
-          "pdfPreview.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/planning/planPreview.ts"
         ],
         [
-          "editorTabs.ts",
-          "planPreview.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/review/review.ts"
         ],
         [
-          "editorTabs.ts",
-          "review.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "editorTabs.ts",
-          "workspaceSplit.tsx"
+          "src/features/editor/editorTabs.ts",
+          "src/features/shared/gentle.ts"
         ],
         [
-          "explorer.test.ts",
-          "explorer.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/shared/icons.ts"
         ],
         [
-          "explorer.ts",
-          "dom.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/workspace/explorerFileOperations.ts"
         ],
         [
-          "explorer.ts",
-          "editorGroups.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/features/workspace/workspaceSplit.tsx"
         ],
         [
-          "explorer.ts",
-          "explorerFileOperations.ts"
+          "src/features/editor/editorTabs.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "explorer.ts",
-          "gentle.ts"
+          "src/features/editor/modelLocation.test.ts",
+          "src/features/editor/modelLocation.ts"
         ],
         [
-          "explorer.ts",
-          "hostApi.ts"
+          "src/features/editor/modelOverrides.test.ts",
+          "src/features/editor/modelOverrides.ts"
         ],
         [
-          "explorer.ts",
-          "icons.ts"
+          "src/features/editor/monacoWorkers.test.ts",
+          "src/features/editor/monacoWorkers.ts"
         ],
         [
-          "explorer.ts",
-          "planPreview.ts"
+          "src/features/editor/navigationHistory.test.ts",
+          "src/features/editor/navigationHistory.ts"
         ],
         [
-          "explorer.ts",
-          "review.ts"
+          "src/features/editor/pdfPreview.ts",
+          "src/features/editor/monacoWorkers.ts"
         ],
         [
-          "explorerFileOperations.test.ts",
-          "explorerFileOperations.ts"
+          "src/features/git/gitPanel.test.ts",
+          "src/features/git/gitPanel.ts"
         ],
         [
-          "gentle.ts",
-          "dom.ts"
+          "src/features/git/gitPanel.ts",
+          "src/features/planning/planPreview.ts"
         ],
         [
-          "gitPanel.test.ts",
-          "gitPanel.ts"
+          "src/features/git/gitPanel.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "gitPanel.ts",
-          "hostApi.ts"
+          "src/features/git/gitWiring.ts",
+          "src/features/git/gitPanel.ts"
         ],
         [
-          "gitPanel.ts",
-          "planPreview.ts"
+          "src/features/git/gitWiring.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "gitWiring.ts",
-          "dom.ts"
+          "src/features/git/gitWiring.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "gitWiring.ts",
-          "gitPanel.ts"
+          "src/features/planning/planPanel.test.ts",
+          "src/features/planning/planPanel.ts"
         ],
         [
-          "gitWiring.ts",
-          "hostApi.ts"
+          "src/features/planning/planPanel.ts",
+          "src/features/planning/planPreview.ts"
         ],
         [
-          "hostApi.contract.test.ts",
-          "hostApi.ts"
+          "src/features/planning/planPanel.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "hostApi.test.ts",
-          "hostApi.ts"
+          "src/features/planning/planPreview.test.ts",
+          "src/features/planning/planPreview.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/apiClient.ts"
+          "src/features/planning/planning.test.ts",
+          "src/features/planning/planning.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/chatBridge.ts"
+          "src/features/planning/planning.ts",
+          "src/features/planning/planPanel.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/context.ts"
+          "src/features/planning/planning.ts",
+          "src/features/planning/planPreview.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/files.ts"
+          "src/features/planning/planning.ts",
+          "src/features/review/review.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/operations.ts"
+          "src/features/planning/planning.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/providers.ts"
+          "src/features/planning/planning.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/ssh.ts"
+          "src/features/review/review.test.ts",
+          "src/features/review/review.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/types.ts"
+          "src/features/review/review.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/websocket.ts"
+          "src/features/review/reviewWiring.test.ts",
+          "src/features/review/reviewWiring.ts"
         ],
         [
-          "hostApi.ts",
-          "integration/workspace.ts"
+          "src/features/review/reviewWiring.ts",
+          "src/features/review/review.ts"
         ],
         [
-          "integration/chatBridge.ts",
-          "integration/types.ts"
+          "src/features/review/reviewWiring.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "integration/context.ts",
-          "integration/types.ts"
+          "src/features/review/reviewWiring.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "integration/files.ts",
-          "integration/context.ts"
+          "src/features/settings/ollamaParallelSettings.test.ts",
+          "src/features/settings/ollamaParallelSettings.ts"
         ],
         [
-          "integration/files.ts",
-          "integration/types.ts"
+          "src/features/settings/searchSettings.test.ts",
+          "src/features/settings/searchSettings.ts"
         ],
         [
-          "integration/operations.ts",
-          "integration/apiClient.ts"
+          "src/features/settings/settingsPanel.test.ts",
+          "src/features/settings/settingsPanel.ts"
         ],
         [
-          "integration/operations.ts",
-          "integration/context.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/editor/modelLocation.ts"
         ],
         [
-          "integration/operations.ts",
-          "integration/types.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/editor/modelOverrides.ts"
         ],
         [
-          "integration/providers.ts",
-          "integration/context.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/settings/ollamaParallelSettings.ts"
         ],
         [
-          "integration/providers.ts",
-          "integration/types.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/settings/searchSettings.ts"
         ],
         [
-          "integration/providers.ts",
-          "modelLocation.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/settings/settingsStatus.ts"
         ],
         [
-          "integration/providers.ts",
-          "ollamaParallelSettings.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "integration/ssh.ts",
-          "integration/apiClient.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/shared/mcpNotices.ts"
         ],
         [
-          "integration/ssh.ts",
-          "integration/context.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/features/terminal/sshStatus.ts"
         ],
         [
-          "integration/ssh.ts",
-          "integration/providers.ts"
+          "src/features/settings/settingsPanel.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "integration/ssh.ts",
-          "modelLocation.ts"
+          "src/features/settings/settingsStatus.test.ts",
+          "src/features/settings/settingsStatus.ts"
         ],
         [
-          "integration/types.ts",
-          "modelLocation.ts"
+          "src/features/shared/gentle.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "integration/types.ts",
-          "ollamaParallelSettings.ts"
+          "src/features/shared/mcpNotices.test.ts",
+          "src/features/shared/mcpNotices.ts"
         ],
         [
-          "integration/websocket.ts",
-          "integration/context.ts"
+          "src/features/shared/palette.test.ts",
+          "src/features/shared/palette.ts"
         ],
         [
-          "integration/workspace.ts",
-          "integration/context.ts"
+          "src/features/shared/palette.ts",
+          "src/features/diagnostics/diagnostics.ts"
         ],
         [
-          "integration/workspace.ts",
-          "integration/providers.ts"
+          "src/features/shared/palette.ts",
+          "src/features/editor/editorPreferences.ts"
         ],
         [
-          "integration/workspace.ts",
-          "integration/types.ts"
+          "src/features/shared/palette.ts",
+          "src/features/editor/editorTabs.ts"
         ],
         [
-          "mcpNotices.test.ts",
-          "mcpNotices.ts"
+          "src/features/shared/palette.ts",
+          "src/features/settings/searchSettings.ts"
         ],
         [
-          "modelLocation.test.ts",
-          "modelLocation.ts"
+          "src/features/shared/palette.ts",
+          "src/features/settings/settingsPanel.ts"
         ],
         [
-          "modelOverrides.test.ts",
-          "modelOverrides.ts"
+          "src/features/shared/palette.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "monacoWorkers.test.ts",
-          "monacoWorkers.ts"
+          "src/features/shared/palette.ts",
+          "src/features/workspace/workspace.ts"
         ],
         [
-          "navigationHistory.test.ts",
-          "navigationHistory.ts"
+          "src/features/shared/palette.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "ollamaParallelSettings.test.ts",
-          "ollamaParallelSettings.ts"
+          "src/features/terminal/shellPanelInput.test.ts",
+          "src/features/terminal/shellPanelInput.ts"
         ],
         [
-          "palette.test.ts",
-          "palette.ts"
+          "src/features/terminal/sshStatus.test.ts",
+          "src/features/terminal/sshStatus.ts"
         ],
         [
-          "palette.ts",
-          "dom.ts"
+          "src/features/terminal/sshStatus.ts",
+          "src/features/editor/modelLocation.ts"
         ],
         [
-          "palette.ts",
-          "hostApi.ts"
+          "src/features/terminal/sshStatus.ts",
+          "src/features/shared/mcpNotices.ts"
         ],
         [
-          "palette.ts",
-          "searchSettings.ts"
+          "src/features/terminal/sshStatus.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "planPanel.test.ts",
-          "planPanel.ts"
+          "src/features/terminal/terminalPanel.test.ts",
+          "src/features/terminal/terminalPanel.ts"
         ],
         [
-          "planPanel.ts",
-          "hostApi.ts"
+          "src/features/terminal/terminalPanel.ts",
+          "src/features/diagnostics/problems.ts"
         ],
         [
-          "planPanel.ts",
-          "planPreview.ts"
+          "src/features/terminal/terminalPanel.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "planPreview.test.ts",
-          "planPreview.ts"
+          "src/features/terminal/terminalPanel.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "planning.test.ts",
-          "planning.ts"
+          "src/features/workspace/explorer.test.ts",
+          "src/features/workspace/explorer.ts"
         ],
         [
-          "planning.ts",
-          "dom.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/editor/editorGroups.ts"
         ],
         [
-          "planning.ts",
-          "hostApi.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/planning/planPreview.ts"
         ],
         [
-          "planning.ts",
-          "planPanel.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/review/review.ts"
         ],
         [
-          "planning.ts",
-          "planPreview.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "planning.ts",
-          "review.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/shared/gentle.ts"
         ],
         [
-          "problems.test.ts",
-          "problems.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/shared/icons.ts"
         ],
         [
-          "review.test.ts",
-          "review.ts"
+          "src/features/workspace/explorer.ts",
+          "src/features/workspace/explorerFileOperations.ts"
         ],
         [
-          "review.ts",
-          "hostApi.ts"
+          "src/features/workspace/explorer.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "reviewWiring.test.ts",
-          "reviewWiring.ts"
+          "src/features/workspace/explorerFileOperations.test.ts",
+          "src/features/workspace/explorerFileOperations.ts"
         ],
         [
-          "reviewWiring.ts",
-          "dom.ts"
+          "src/features/workspace/workspace.test.ts",
+          "src/features/workspace/workspace.ts"
         ],
         [
-          "reviewWiring.ts",
-          "hostApi.ts"
+          "src/features/workspace/workspace.ts",
+          "src/features/review/review.ts"
         ],
         [
-          "reviewWiring.ts",
-          "review.ts"
+          "src/features/workspace/workspace.ts",
+          "src/features/shared/dom.ts"
         ],
         [
-          "searchSettings.test.ts",
-          "searchSettings.ts"
+          "src/features/workspace/workspace.ts",
+          "src/features/shared/gentle.ts"
         ],
         [
-          "settingsPanel.test.ts",
-          "settingsPanel.ts"
+          "src/features/workspace/workspace.ts",
+          "src/features/shared/icons.ts"
         ],
         [
-          "settingsPanel.ts",
-          "dom.ts"
+          "src/features/workspace/workspace.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "settingsPanel.ts",
-          "hostApi.ts"
+          "src/features/workspace/workspaceSplit.tsx",
+          "src/features/editor/editorGroups.ts"
         ],
         [
-          "settingsPanel.ts",
-          "mcpNotices.ts"
+          "src/features/workspace/workspaceSplit.tsx",
+          "src/features/workspace/workspace.ts"
         ],
         [
-          "settingsPanel.ts",
-          "modelLocation.ts"
+          "src/integration/chatBridge.ts",
+          "src/integration/types.ts"
         ],
         [
-          "settingsPanel.ts",
-          "modelOverrides.ts"
+          "src/integration/context.ts",
+          "src/integration/types.ts"
         ],
         [
-          "settingsPanel.ts",
-          "ollamaParallelSettings.ts"
+          "src/integration/files.ts",
+          "src/integration/context.ts"
         ],
         [
-          "settingsPanel.ts",
-          "searchSettings.ts"
+          "src/integration/files.ts",
+          "src/integration/types.ts"
         ],
         [
-          "settingsPanel.ts",
-          "settingsStatus.ts"
+          "src/integration/hostApi.contract.test.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "settingsPanel.ts",
-          "sshStatus.ts"
+          "src/integration/hostApi.test.ts",
+          "src/integration/hostApi.ts"
         ],
         [
-          "settingsStatus.test.ts",
-          "settingsStatus.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/apiClient.ts"
         ],
         [
-          "shellPanelInput.test.ts",
-          "shellPanelInput.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/chatBridge.ts"
         ],
         [
-          "sshStatus.test.ts",
-          "sshStatus.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/context.ts"
         ],
         [
-          "sshStatus.ts",
-          "hostApi.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/files.ts"
         ],
         [
-          "sshStatus.ts",
-          "mcpNotices.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/operations.ts"
         ],
         [
-          "sshStatus.ts",
-          "modelLocation.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/providers.ts"
         ],
         [
-          "terminalPanel.test.ts",
-          "terminalPanel.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/ssh.ts"
         ],
         [
-          "terminalPanel.ts",
-          "dom.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/types.ts"
         ],
         [
-          "terminalPanel.ts",
-          "hostApi.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/websocket.ts"
         ],
         [
-          "terminalPanel.ts",
-          "problems.ts"
+          "src/integration/hostApi.ts",
+          "src/integration/workspace.ts"
         ],
         [
-          "workbench.ts",
-          "autocomplete.ts"
+          "src/integration/operations.ts",
+          "src/integration/apiClient.ts"
         ],
         [
-          "workbench.ts",
-          "diagnostics.ts"
+          "src/integration/operations.ts",
+          "src/integration/context.ts"
         ],
         [
-          "workbench.ts",
-          "dom.ts"
+          "src/integration/operations.ts",
+          "src/integration/types.ts"
         ],
         [
-          "workbench.ts",
-          "editorGroups.ts"
+          "src/integration/providers.ts",
+          "src/features/editor/modelLocation.ts"
         ],
         [
-          "workbench.ts",
-          "editorPreferences.ts"
+          "src/integration/providers.ts",
+          "src/features/settings/ollamaParallelSettings.ts"
         ],
         [
-          "workbench.ts",
-          "editorTabs.ts"
+          "src/integration/providers.ts",
+          "src/integration/context.ts"
         ],
         [
-          "workbench.ts",
-          "explorer.ts"
+          "src/integration/providers.ts",
+          "src/integration/types.ts"
         ],
         [
-          "workbench.ts",
-          "gentle.ts"
+          "src/integration/ssh.ts",
+          "src/features/editor/modelLocation.ts"
         ],
         [
-          "workbench.ts",
-          "gitWiring.ts"
+          "src/integration/ssh.ts",
+          "src/integration/apiClient.ts"
         ],
         [
-          "workbench.ts",
-          "hostApi.ts"
+          "src/integration/ssh.ts",
+          "src/integration/context.ts"
         ],
         [
-          "workbench.ts",
-          "monacoWorkers.ts"
+          "src/integration/ssh.ts",
+          "src/integration/providers.ts"
         ],
         [
-          "workbench.ts",
-          "palette.ts"
+          "src/integration/types.ts",
+          "src/features/editor/modelLocation.ts"
         ],
         [
-          "workbench.ts",
-          "pdfPreview.ts"
+          "src/integration/types.ts",
+          "src/features/settings/ollamaParallelSettings.ts"
         ],
         [
-          "workbench.ts",
-          "planning.ts"
+          "src/integration/websocket.ts",
+          "src/integration/context.ts"
         ],
         [
-          "workbench.ts",
-          "problems.ts"
+          "src/integration/workspace.ts",
+          "src/integration/context.ts"
         ],
         [
-          "workbench.ts",
-          "reviewWiring.ts"
+          "src/integration/workspace.ts",
+          "src/integration/providers.ts"
         ],
         [
-          "workbench.ts",
-          "settingsPanel.ts"
+          "src/integration/workspace.ts",
+          "src/integration/types.ts"
         ],
         [
-          "workbench.ts",
-          "terminalPanel.ts"
+          "src/workbench.ts",
+          "src/features/diagnostics/diagnostics.ts"
         ],
         [
-          "workbench.ts",
-          "workspace.ts"
+          "src/workbench.ts",
+          "src/features/diagnostics/problems.ts"
         ],
         [
-          "workbench.ts",
-          "workspaceSplit.tsx"
+          "src/workbench.ts",
+          "src/features/editor/autocomplete.ts"
         ],
         [
-          "workspace.test.ts",
-          "workspace.ts"
+          "src/workbench.ts",
+          "src/features/editor/editorGroups.ts"
         ],
         [
-          "workspace.ts",
-          "dom.ts"
+          "src/workbench.ts",
+          "src/features/editor/editorPreferences.ts"
         ],
         [
-          "workspace.ts",
-          "gentle.ts"
+          "src/workbench.ts",
+          "src/features/editor/editorTabs.ts"
         ],
         [
-          "workspace.ts",
-          "hostApi.ts"
+          "src/workbench.ts",
+          "src/features/editor/monacoWorkers.ts"
         ],
         [
-          "workspace.ts",
-          "icons.ts"
+          "src/workbench.ts",
+          "src/features/editor/pdfPreview.ts"
         ],
         [
-          "workspace.ts",
-          "review.ts"
+          "src/workbench.ts",
+          "src/features/git/gitWiring.ts"
         ],
         [
-          "workspaceSplit.tsx",
-          "editorGroups.ts"
+          "src/workbench.ts",
+          "src/features/planning/planning.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/review/reviewWiring.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/settings/settingsPanel.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/shared/dom.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/shared/gentle.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/shared/palette.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/terminal/terminalPanel.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/workspace/explorer.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/workspace/workspace.ts"
+        ],
+        [
+          "src/workbench.ts",
+          "src/features/workspace/workspaceSplit.tsx"
+        ],
+        [
+          "src/workbench.ts",
+          "src/integration/hostApi.ts"
         ]
       ],
+      "excludedAssets": [],
       "files": 135,
       "hotspotRanking": {
         "formula": "lines + 25*(inbound+outbound) + 10*complexityFindings",
@@ -20446,46 +20890,46 @@
       "hotspots": [
         {
           "complexityFindings": 0,
-          "inbound": 2,
+          "inbound": 3,
           "lines": 2076,
           "outbound": 9,
-          "path": "settingsPanel.ts",
+          "path": "src/features/settings/settingsPanel.ts",
           "rank": 1,
-          "score": 2351
+          "score": 2376
         },
         {
           "complexityFindings": 0,
-          "inbound": 0,
-          "lines": 1343,
-          "outbound": 20,
-          "path": "workbench.ts",
+          "inbound": 4,
+          "lines": 1395,
+          "outbound": 12,
+          "path": "src/features/editor/editorTabs.ts",
           "rank": 2,
-          "score": 1843
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 2,
-          "lines": 1399,
-          "outbound": 11,
-          "path": "editorTabs.ts",
-          "rank": 3,
-          "score": 1724
+          "score": 1795
         },
         {
           "complexityFindings": 0,
           "inbound": 0,
-          "lines": 1313,
+          "lines": 1001,
+          "outbound": 20,
+          "path": "src/workbench.ts",
+          "rank": 3,
+          "score": 1501
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 1316,
           "outbound": 1,
-          "path": "hostApi.test.ts",
+          "path": "src/integration/hostApi.test.ts",
           "rank": 4,
-          "score": 1338
+          "score": 1341
         },
         {
           "complexityFindings": 0,
           "inbound": 3,
           "lines": 791,
           "outbound": 4,
-          "path": "integration/providers.ts",
+          "path": "src/integration/providers.ts",
           "rank": 5,
           "score": 966
         },
@@ -20494,26 +20938,44 @@
           "inbound": 2,
           "lines": 743,
           "outbound": 2,
-          "path": "gitPanel.ts",
+          "path": "src/features/git/gitPanel.ts",
           "rank": 6,
           "score": 843
         },
         {
           "complexityFindings": 0,
-          "inbound": 17,
+          "inbound": 18,
           "lines": 135,
           "outbound": 10,
-          "path": "hostApi.ts",
+          "path": "src/integration/hostApi.ts",
           "rank": 7,
-          "score": 810
+          "score": 835
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 2,
+          "lines": 499,
+          "outbound": 8,
+          "path": "src/features/shared/palette.ts",
+          "rank": 8,
+          "score": 749
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 4,
+          "lines": 469,
+          "outbound": 5,
+          "path": "src/features/workspace/workspace.ts",
+          "rank": 9,
+          "score": 694
         },
         {
           "complexityFindings": 0,
           "inbound": 7,
           "lines": 467,
           "outbound": 2,
-          "path": "integration/types.ts",
-          "rank": 8,
+          "path": "src/integration/types.ts",
+          "rank": 10,
           "score": 692
         },
         {
@@ -20521,53 +20983,44 @@
           "inbound": 6,
           "lines": 498,
           "outbound": 0,
-          "path": "modelLocation.ts",
-          "rank": 9,
+          "path": "src/features/editor/modelLocation.ts",
+          "rank": 11,
           "score": 648
         },
         {
           "complexityFindings": 0,
           "inbound": 2,
-          "lines": 392,
+          "lines": 394,
           "outbound": 8,
-          "path": "explorer.ts",
-          "rank": 10,
-          "score": 642
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 2,
-          "lines": 444,
-          "outbound": 5,
-          "path": "workspace.ts",
-          "rank": 11,
-          "score": 619
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 2,
-          "lines": 485,
-          "outbound": 3,
-          "path": "reviewWiring.ts",
+          "path": "src/features/workspace/explorer.ts",
           "rank": 12,
-          "score": 610
+          "score": 644
         },
         {
           "complexityFindings": 0,
           "inbound": 2,
+          "lines": 488,
+          "outbound": 3,
+          "path": "src/features/review/reviewWiring.ts",
+          "rank": 13,
+          "score": 613
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 3,
           "lines": 446,
           "outbound": 3,
-          "path": "diagnostics.ts",
-          "rank": 13,
-          "score": 571
+          "path": "src/features/diagnostics/diagnostics.ts",
+          "rank": 14,
+          "score": 596
         },
         {
           "complexityFindings": 0,
           "inbound": 4,
           "lines": 391,
           "outbound": 0,
-          "path": "problems.ts",
-          "rank": 14,
+          "path": "src/features/diagnostics/problems.ts",
+          "rank": 15,
           "score": 491
         },
         {
@@ -20575,8 +21028,8 @@
           "inbound": 5,
           "lines": 351,
           "outbound": 0,
-          "path": "editorGroups.ts",
-          "rank": 15,
+          "path": "src/features/editor/editorGroups.ts",
+          "rank": 16,
           "score": 476
         },
         {
@@ -20584,50 +21037,41 @@
           "inbound": 0,
           "lines": 440,
           "outbound": 1,
-          "path": "hostApi.contract.test.ts",
-          "rank": 16,
+          "path": "src/integration/hostApi.contract.test.ts",
+          "rank": 17,
           "score": 465
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 6,
+          "lines": 251,
+          "outbound": 1,
+          "path": "src/features/review/review.ts",
+          "rank": 18,
+          "score": 426
         },
         {
           "complexityFindings": 0,
           "inbound": 6,
           "lines": 271,
           "outbound": 0,
-          "path": "planPreview.ts",
-          "rank": 17,
+          "path": "src/features/planning/planPreview.ts",
+          "rank": 19,
           "score": 421
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 6,
-          "lines": 243,
-          "outbound": 1,
-          "path": "review.ts",
-          "rank": 18,
-          "score": 418
         },
         {
           "complexityFindings": 0,
           "inbound": 2,
           "lines": 278,
           "outbound": 3,
-          "path": "terminalPanel.ts",
-          "rank": 19,
-          "score": 403
-        },
-        {
-          "complexityFindings": 0,
-          "inbound": 1,
-          "lines": 258,
-          "outbound": 4,
-          "path": "integration/ssh.ts",
+          "path": "src/features/terminal/terminalPanel.ts",
           "rank": 20,
-          "score": 383
+          "score": 403
         }
       ],
       "modules": [
         {
-          "files": 86,
+          "files": 14,
           "name": "(root)"
         },
         {
@@ -20647,12 +21091,12 @@
           "name": "fonts"
         },
         {
-          "files": 10,
-          "name": "integration"
+          "files": 4,
+          "name": "scripts"
         },
         {
-          "files": 3,
-          "name": "scripts"
+          "files": 81,
+          "name": "src"
         },
         {
           "files": 15,
@@ -20661,11 +21105,11 @@
       ],
       "name": "akho-code-editor",
       "provenance": {
-        "configHash": "2198c577e0d4dba330faad8866eac16af160325d5e6175ffe2ae8eae8d832f93",
+        "configHash": "94056622b8e3cf301e0f135ad85758f3b261b0c9c956d1da0e28f0eb3efa3f19",
         "dirty": false,
-        "ref": "detached",
-        "repoCommit": "ae5b4b71cbf1770eadefd41ae00d2903508d3c73",
-        "timestamp": "2027-01-02T05:37:01+01:00",
+        "ref": "devel",
+        "repoCommit": "5387d156ee59c7170fdd5118763d9f205c369409",
+        "timestamp": "2027-01-02T12:23:07+01:00",
         "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
       },
       "sources": 88,
@@ -20673,19 +21117,84 @@
       "unsupported": []
     },
     {
-      "baselineHash": "0f9564960ebb914d1eafc77ff7889e40266ecff3a5c7e8af47b2bbcb24947a22",
-      "commit": "f4277d195955f9ef1e9aad32475222e23ee5194f",
+      "baselineHash": "9f672fde153661475e7a8829024888fe84a1054969c02bd54c8923fdd62ad999",
+      "commit": "dd964bfb2269dc8b1507907a9c1ebe61832114ae",
       "component": "plugins",
       "confinedSources": [],
       "cycles": [],
       "edges": [],
-      "files": 43,
+      "excludedAssets": [],
+      "files": 44,
       "hotspotRanking": {
         "formula": "lines + 25*(inbound+outbound) + 10*complexityFindings",
         "semantics": "hotspot ranking, not a complexity score",
         "tieBreak": "score desc, lines desc, path asc"
       },
-      "hotspots": [],
+      "hotspots": [
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 683,
+          "outbound": 0,
+          "path": "scripts/architecture_baseline.py",
+          "rank": 1,
+          "score": 683
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 359,
+          "outbound": 0,
+          "path": "scripts/test_architecture_baseline.py",
+          "rank": 2,
+          "score": 359
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 292,
+          "outbound": 0,
+          "path": "scripts/validate.py",
+          "rank": 3,
+          "score": 292
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 169,
+          "outbound": 0,
+          "path": "scripts/test_validate.py",
+          "rank": 4,
+          "score": 169
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 153,
+          "outbound": 0,
+          "path": "scripts/test_archify.py",
+          "rank": 5,
+          "score": 153
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 136,
+          "outbound": 0,
+          "path": "scripts/run-archify-mcp.sh",
+          "rank": 6,
+          "score": 136
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 44,
+          "outbound": 0,
+          "path": "skills/diagnosing-bugs/hitl-loop.template.sh",
+          "rank": 7,
+          "score": 44
+        }
+      ],
       "modules": [
         {
           "files": 8,
@@ -20712,42 +21221,210 @@
           "name": "scripts"
         },
         {
-          "files": 24,
+          "files": 25,
           "name": "skills"
         }
       ],
       "name": "akho-plugins",
       "provenance": {
-        "configHash": "2198c577e0d4dba330faad8866eac16af160325d5e6175ffe2ae8eae8d832f93",
+        "configHash": "94056622b8e3cf301e0f135ad85758f3b261b0c9c956d1da0e28f0eb3efa3f19",
         "dirty": false,
-        "ref": "feat/upstream-reuse-stage7-baseline-drift",
-        "repoCommit": "f4277d195955f9ef1e9aad32475222e23ee5194f",
-        "timestamp": "2027-01-02T09:41:24+01:00",
+        "ref": "fix/close-plugins-6-7",
+        "repoCommit": "dd964bfb2269dc8b1507907a9c1ebe61832114ae",
+        "timestamp": "2027-01-02T12:23:13+01:00",
         "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
       },
-      "sources": 0,
-      "status": "unsupported",
-      "unsupported": [
-        {
-          "detail": "repo has no JS or TS sources",
-          "reason": "no-js-ts-sources"
-        }
-      ]
+      "sources": 7,
+      "status": "ok",
+      "unsupported": []
     },
     {
-      "baselineHash": "716fa69f1f24a08ac7608d009fc2592034c9152f26c159cc3d980b533f027899",
-      "commit": "3685d008d01ac43ebf414ea7f777b89b2a547bc0",
+      "baselineHash": "c1862aa3161d4d3bc0eabff13b45fe58caf0e8a80a09c1680711c56e702e39d3",
+      "commit": "9fd2d38b14ee14741de02ac4ce28927ce09e9c97",
       "component": "inference",
       "confinedSources": [],
       "cycles": [],
       "edges": [],
-      "files": 34,
+      "excludedAssets": [],
+      "files": 36,
       "hotspotRanking": {
         "formula": "lines + 25*(inbound+outbound) + 10*complexityFindings",
         "semantics": "hotspot ranking, not a complexity score",
         "tieBreak": "score desc, lines desc, path asc"
       },
-      "hotspots": [],
+      "hotspots": [
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 1426,
+          "outbound": 0,
+          "path": "scripts/gpu_scheduling.py",
+          "rank": 1,
+          "score": 1426
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 673,
+          "outbound": 0,
+          "path": "scripts/pressure_eviction.py",
+          "rank": 2,
+          "score": 673
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 663,
+          "outbound": 0,
+          "path": "benchmark/run.py",
+          "rank": 3,
+          "score": 663
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 616,
+          "outbound": 0,
+          "path": "scripts/test_gpu_scheduling.py",
+          "rank": 4,
+          "score": 616
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 573,
+          "outbound": 0,
+          "path": "scripts/model_identity.py",
+          "rank": 5,
+          "score": 573
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 373,
+          "outbound": 0,
+          "path": "scripts/test_model_identity.py",
+          "rank": 6,
+          "score": 373
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 347,
+          "outbound": 0,
+          "path": "benchmark/test_run.py",
+          "rank": 7,
+          "score": 347
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 301,
+          "outbound": 0,
+          "path": "scripts/test_pressure_eviction.py",
+          "rank": 8,
+          "score": 301
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 201,
+          "outbound": 0,
+          "path": "scripts/hardware_matrix.py",
+          "rank": 9,
+          "score": 201
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 134,
+          "outbound": 0,
+          "path": "scripts/test_docs_status.py",
+          "rank": 10,
+          "score": 134
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 116,
+          "outbound": 0,
+          "path": "scripts/test-swarm-restart-lock.sh",
+          "rank": 11,
+          "score": 116
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 112,
+          "outbound": 0,
+          "path": "scripts/verify-deployment.sh",
+          "rank": 12,
+          "score": 112
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 71,
+          "outbound": 0,
+          "path": "scripts/test-tool-exposure.sh",
+          "rank": 13,
+          "score": 71
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 70,
+          "outbound": 0,
+          "path": "scripts/test-verify-deployment.sh",
+          "rank": 14,
+          "score": 70
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 60,
+          "outbound": 0,
+          "path": "scripts/test_hardware_matrix.py",
+          "rank": 15,
+          "score": 60
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 22,
+          "outbound": 0,
+          "path": "scripts/smoke-test.sh",
+          "rank": 16,
+          "score": 22
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 15,
+          "outbound": 0,
+          "path": "scripts/qualify-gpu.sh",
+          "rank": 17,
+          "score": 15
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 15,
+          "outbound": 0,
+          "path": "scripts/smoke-swarm.sh",
+          "rank": 18,
+          "score": 15
+        },
+        {
+          "complexityFindings": 0,
+          "inbound": 0,
+          "lines": 8,
+          "outbound": 0,
+          "path": "scripts/health-check.sh",
+          "rank": 19,
+          "score": 8
+        }
+      ],
       "modules": [
         {
           "files": 7,
@@ -20770,31 +21447,26 @@
           "name": "patches"
         },
         {
-          "files": 15,
+          "files": 17,
           "name": "scripts"
         }
       ],
       "name": "akho-inference",
       "provenance": {
-        "configHash": "2198c577e0d4dba330faad8866eac16af160325d5e6175ffe2ae8eae8d832f93",
+        "configHash": "94056622b8e3cf301e0f135ad85758f3b261b0c9c956d1da0e28f0eb3efa3f19",
         "dirty": false,
         "ref": "devel",
-        "repoCommit": "3685d008d01ac43ebf414ea7f777b89b2a547bc0",
-        "timestamp": "2027-01-02T07:29:38+01:00",
+        "repoCommit": "9fd2d38b14ee14741de02ac4ce28927ce09e9c97",
+        "timestamp": "2027-01-02T12:23:19+01:00",
         "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
       },
-      "sources": 0,
-      "status": "unsupported",
-      "unsupported": [
-        {
-          "detail": "repo has no JS or TS sources",
-          "reason": "no-js-ts-sources"
-        }
-      ]
+      "sources": 19,
+      "status": "ok",
+      "unsupported": []
     }
   ],
   "schema": "akho.cross-repo-baseline/1",
-  "status": "unsupported",
+  "status": "complete",
   "upstream": {
     "archify": {
       "id": "archify",
