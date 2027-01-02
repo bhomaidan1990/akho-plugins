@@ -13,6 +13,9 @@ def run_case(mutate, expect_fail):
             capture_output=True, text=True,
         )
         ok = (result.returncode != 0) if expect_fail else (result.returncode == 0)
+        ok = ok and "Traceback" not in result.stderr
+        if expect_fail:
+            ok = ok and result.stdout.startswith("FAIL")
         if not ok:
             print("FAIL", mutate.__name__ if mutate else "clean", result.stdout, result.stderr)
             sys.exit(1)
@@ -78,6 +81,40 @@ def uppercase_demo_skill(work):
     data["skills"].insert(0, {"name": "Demo-skill", "path": "skills/Demo-skill/SKILL.md"})
     json.dump(data, open(path, "w"), indent=2)
 
+def set_json(file, mutate_data):
+    def apply(work):
+        path = os.path.join(work, file)
+        try:
+            data = json.load(open(path))
+        except Exception:
+            data = None
+        data = mutate_data(data)
+        if isinstance(data, str):
+            open(path, "w").write(data)
+        else:
+            json.dump(data, open(path, "w"), indent=2)
+    apply.__name__ = mutate_data.__name__
+    return apply
+
+def plugin_list(data): return []
+def plugin_name_int(data): data["name"] = 123; return data
+def invalid_json(data): return "{"
+def mcp_list(data): return []
+def servers_list(data): data["mcpServers"] = []; return data
+def server_string(data): data["mcpServers"]["x"] = "bad"; return data
+def env_string(data): data["mcpServers"]["chrome-devtools"]["env"] = "bad"; return data
+def env_int(data): data["mcpServers"]["chrome-devtools"]["env"] = {"MODE": 123}; return data
+def headers_string(data): data["mcpServers"]["github"]["headers"] = "bad"; return data
+def headers_int(data): data["mcpServers"]["github"]["headers"] = {"X-Test": 123}; return data
+def extensions_string(data): data["mcpServers"]["github"]["extensions"] = "bad"; return data
+def secret_header_int(data): data["mcpServers"]["crawl4ai"]["extensions"]["com.akho.backend"]["secretHeaders"] = {"Authorization": 123}; return data
+def args_string(data): data["mcpServers"]["blender-lab"]["args"] = "--token"; return data
+def args_int(data): data["mcpServers"]["blender-lab"]["args"] = [123]; return data
+def hooks_list(data): return []
+def registry_list(data): return []
+def registry_skills_string(data): data["skills"] = "bad"; return data
+def registry_mcp_int(data): data["mcps"] = [123]; return data
+
 run_case(None, False)
 run_case(drop_preload, True)
 run_case(break_registry_path, True)
@@ -87,4 +124,25 @@ run_case(invalid_yaml, True)
 run_case(boolean_preload, True)
 run_case(bad_registry_hash, True)
 run_case(uppercase_demo_skill, True)
+for file, mutate in [
+    ("plugin.json", plugin_list),
+    ("plugin.json", plugin_name_int),
+    ("plugin.json", invalid_json),
+    ("mcp.json", mcp_list),
+    ("mcp.json", servers_list),
+    ("mcp.json", server_string),
+    ("mcp.json", env_string),
+    ("mcp.json", env_int),
+    ("mcp.json", headers_string),
+    ("mcp.json", headers_int),
+    ("mcp.json", extensions_string),
+    ("mcp.json", secret_header_int),
+    ("mcp.json", args_string),
+    ("mcp.json", args_int),
+    ("hooks.json", hooks_list),
+    ("registry.json", registry_list),
+    ("registry.json", registry_skills_string),
+    ("registry.json", registry_mcp_int),
+]:
+    run_case(set_json(file, mutate), True)
 print("PASS validator gates")
