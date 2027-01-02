@@ -61,9 +61,11 @@ Do not run Archify, code-review-graph, and the ledger on every request.
   confined source diffs, plus registry and pinned upstream diffs.
   Mixed baseline schemas and hash tampered artifacts are rejected.
   A partial cross-repo baseline cannot prove drift.
-- Unsupported is explicit: capture-limit for a tracked blob over
-  16MiB, no JS or TS sources, or an Archify capture limit. Report
-  unsupported, never as a pass or a code defect.
+- Unsupported is explicit: capture-limit for a source blob over
+  16MiB, no JS, TS, Python, or shell sources, or an Archify capture
+  limit. Oversized non-source assets are recorded as excludedAssets,
+  never read and never unsupported. Report unsupported, never as a
+  pass or a code defect.
 - Packet: run `scripts/architecture_baseline.py packet` with the
   baseline, drift, approved plan, implemented changes, and stage 3
   ledger evidence as JSON with schema akho.ledger-evidence/1 and
