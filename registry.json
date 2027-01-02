@@ -8,6 +8,10 @@
       "path": "skills/archify/SKILL.md"
     },
     {
+      "name": "architecture-baseline",
+      "path": "skills/architecture-baseline/SKILL.md"
+    },
+    {
       "name": "chrome-devtools",
       "path": "skills/chrome-devtools/SKILL.md"
     },
