@@ -1,5 +1,5 @@
 {
-  "baselineHash": "289ee1151e8b173c7a3a161c1c73327315a479686963a56481215621b34035c4",
+  "baselineHash": "c891f6ffbb9ead7b47c61e07cba8f4e7fdfcf7d9609a0dac71f13b4f96d8273c",
   "componentMap": [
     {
       "commit": "4c36671c75fd4ae0aa83a72542d9b29c2136be20",
@@ -41,7 +41,7 @@
   "provenance": {
     "configHash": "ba8ef472794816982727feca146c1509cabbfb6d55f3e200c83a423dfcfa2cf1",
     "manifestHash": "3be46e63f597b7899fdd84cd21fdb07d43d1a7fe0453f8bbee4ba6c42799e46d",
-    "registryHash": "cd467ce7a8d9beebb9b83d3338c9b8efe901f18c8007980e475b57888d4cf4af",
+    "registryHash": "f54432cd867f120468d446e8e5b6102873865908916253c65125744a9085b6e3",
     "timestamp": "2027-01-02T09:41:29+01:00",
     "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
   },
@@ -103,8 +103,9 @@
       }
     ],
     "name": "akho-plugins",
-    "registryHash": "cd467ce7a8d9beebb9b83d3338c9b8efe901f18c8007980e475b57888d4cf4af",
+    "registryHash": "f54432cd867f120468d446e8e5b6102873865908916253c65125744a9085b6e3",
     "skills": [
+      "agent-reach",
       "archify",
       "architecture-baseline",
       "chrome-devtools",

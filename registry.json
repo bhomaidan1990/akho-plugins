@@ -4,6 +4,10 @@
   "spec": "1.1.0",
   "skills": [
     {
+      "name": "agent-reach",
+      "path": "skills/agent-reach/SKILL.md"
+    },
+    {
       "name": "archify",
       "path": "skills/archify/SKILL.md"
     },
