@@ -54,6 +54,9 @@ If the check fails, read the error, fix the cause and check again. After
 two failed tries, stop and say what blocks you. If a step turns out to
 be wrong, write the changed plan first.
 
+- Architecture inventory is explicit only: use the archify skill for a
+  requested inventory or final drift, never as per-request review context.
+
 ## Report
 
 Compare the result with the request and finish with a short list: done,

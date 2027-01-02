@@ -1,0 +1,29 @@
+{
+  "repos": [
+    {
+      "component": "frontend",
+      "name": "akho-frontend",
+      "path": "../../akho-frontend"
+    },
+    {
+      "component": "backend",
+      "name": "akho-backend",
+      "path": "../../akho-backend"
+    },
+    {
+      "component": "editor",
+      "name": "akho-code-editor",
+      "path": "../../akho-code-editor"
+    },
+    {
+      "component": "plugins",
+      "name": "akho-plugins",
+      "path": "../../akho-plugins"
+    },
+    {
+      "component": "inference",
+      "name": "akho-inference",
+      "path": "../../akho-inference"
+    }
+  ]
+}

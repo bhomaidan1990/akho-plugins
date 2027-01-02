@@ -107,6 +107,16 @@
         "--tools",
         "get_minimal_context_tool,detect_changes_tool,get_impact_radius_tool,get_review_context_tool,query_graph_tool,list_graph_stats_tool"
       ]
+    },
+    "archify": {
+      "type": "stdio",
+      "command": "scripts/run-archify-mcp.sh",
+      "args": [],
+      "env": {
+        "NO_UPDATE_NOTIFIER": "1",
+        "ARCHIFY_NO_UPDATE_CHECK": "1",
+        "CI": "1"
+      }
     }
   }
 }

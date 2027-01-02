@@ -242,6 +242,51 @@ for m in registry_mcps:
         if f"secrets.{secret}" not in ext_text: errors.append(f"registry {m.get('id')} secret {secret} not referenced in com.akho.backend extension")
     for secret in re.findall(r"secrets\.([A-Za-z0-9_]+)", ext_text):
         if secret not in secrets: errors.append(f"registry {m.get('id')} secret {secret} referenced but not declared")
+archify = next((m for m in registry_mcps if m.get("id") == "archify"), None)
+if archify is not None:
+    if archify.get("pinned") != "faace4a9443c8550326b4b101224db7cfcfc6c0c": errors.append("archify pin")
+    if archify.get("startDisabled") is not True: errors.append("archify startDisabled")
+    if archify.get("thirdParty") is not True: errors.append("archify thirdParty")
+    if archify.get("secrets") != []: errors.append("archify secrets")
+    srv = servers.get("archify", {})
+    if srv.get("command") != "scripts/run-archify-mcp.sh": errors.append("archify launcher command")
+    env = srv.get("env", {}) if isinstance(srv.get("env", {}), dict) else {}
+    if env.get("NO_UPDATE_NOTIFIER") != "1" or env.get("ARCHIFY_NO_UPDATE_CHECK") != "1": errors.append("archify update checks must be disabled")
+    launcher = os.path.join(root, "scripts", "run-archify-mcp.sh")
+    if not os.path.isfile(launcher) or not os.access(launcher, os.X_OK): errors.append("archify launcher missing or not executable")
+    else:
+        launcher_text = open(launcher).read()
+        for needle in ("faace4a9443c8550326b4b101224db7cfcfc6c0c", "--network none", "--read-only", ":/repo:ro", ":/archify:ro", ":/out:rw", "raw-facts.json"):
+            if needle not in launcher_text: errors.append(f"archify launcher missing {needle}")
+    if not os.path.isfile(os.path.join(root, "THIRD_PARTY_NOTICES.md")): errors.append("THIRD_PARTY_NOTICES.md missing")
+    if any(s.get("name") == "architecture-baseline" for s in registry_skills if isinstance(s, dict)):
+        manifest = load("architecture/cross-repo-manifest.json")
+        artifact = load("architecture/cross-repo-baseline.json")
+        components = ["frontend", "backend", "editor", "plugins", "inference"]
+        manifest_repos = manifest.get("repos") if isinstance(manifest.get("repos"), list) else []
+        if [r.get("component") for r in manifest_repos if isinstance(r, dict)] != components:
+            errors.append("cross-repo manifest components")
+        if any(not isinstance(r.get("path"), str) or not r["path"] for r in manifest_repos if isinstance(r, dict)):
+            errors.append("cross-repo manifest path must be non-empty, never null")
+        component_map = artifact.get("componentMap") if isinstance(artifact.get("componentMap"), list) else []
+        if artifact.get("schema") != "akho.cross-repo-baseline/1" or artifact.get("version") != 1:
+            errors.append("cross-repo artifact schema")
+        if artifact.get("status") not in ("complete", "unsupported"):
+            errors.append("cross-repo artifact must not be partial not-captured final")
+        if [c.get("component") for c in component_map if isinstance(c, dict)] != components:
+            errors.append("cross-repo artifact components")
+        if any(c.get("status") not in ("ok", "unsupported")
+               or not re.fullmatch(r"[0-9a-f]{40,64}", str(c.get("commit") or ""))
+               for c in component_map if isinstance(c, dict)):
+            errors.append("cross-repo artifact component commits must be captured")
+        canon = lambda value: json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+        registry_hash = hashlib.sha256(canon(registry).encode()).hexdigest()
+        if artifact.get("provenance", {}).get("registryHash") != registry_hash \
+                or artifact.get("registry", {}).get("registryHash") != registry_hash:
+            errors.append("cross-repo artifact registry snapshot not current")
+        artifact_body = {k: v for k, v in artifact.items() if k != "baselineHash"}
+        if artifact.get("baselineHash") != hashlib.sha256(canon(artifact_body).encode()).hexdigest():
+            errors.append("cross-repo artifact baseline hash mismatch")
 if errors:
     print("FAIL"); [print(" -", e) for e in errors]; sys.exit(1)
 print(f"PASS skills={len(skills)} mcps={len(servers)} hooks={sum(len(v) for v in hooks.values() if isinstance(v, list))}")
