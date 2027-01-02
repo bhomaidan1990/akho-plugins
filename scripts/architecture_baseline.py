@@ -329,6 +329,7 @@ def publish_cross_repo(args):
     try:
         with os.fdopen(fd, "w") as f:
             f.write(text); f.flush(); os.fsync(f.fileno())
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, target)
     except BaseException:
         if os.path.lexists(tmp_path): os.unlink(tmp_path)
