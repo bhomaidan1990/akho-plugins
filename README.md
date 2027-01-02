@@ -16,4 +16,10 @@ trust still gates starting.
 Hooks execute local commands. No handler is enabled by default; see
 `hooks/README.md`.
 
+This repo is the only source of shipped Akho skills. Other Akho repos
+must not carry fixture or demo skills; their tests generate temporary
+skills at runtime or read this repo through `AKHO_PLUGINS_DIR`. Demo
+and fixture skills are never added to `skills/` or `registry.json`.
+
 Validate: `python3 scripts/validate.py`
+Test validator gates: `python3 scripts/test_validate.py`
