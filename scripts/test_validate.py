@@ -115,6 +115,13 @@ def registry_list(data): return []
 def registry_skills_string(data): data["skills"] = "bad"; return data
 def registry_mcp_int(data): data["mcps"] = [123]; return data
 
+def plugin_extension_value_string(data): data["extensions"] = {"x": "bad"}; return data
+def plugin_author_name_int(data): data["author"] = {"name": 123}; return data
+def server_extension_value_string(data): data["mcpServers"]["blender-lab"]["extensions"] = {"other.ns": "bad"}; return data
+def timeout_bool(data): data["mcpServers"]["github"]["extensions"]["com.akho.backend"]["timeout"] = True; return data
+def hook_extension_value_string(data): data["hooks"] = {"Stop": [{"command": "x", "extensions": {"x": "bad"}}]}; return data
+def registry_pinned_int(data): [m.update(pinned=123) for m in data["mcps"]]; return data
+
 run_case(None, False)
 run_case(drop_preload, True)
 run_case(break_registry_path, True)
@@ -143,6 +150,12 @@ for file, mutate in [
     ("registry.json", registry_list),
     ("registry.json", registry_skills_string),
     ("registry.json", registry_mcp_int),
+    ("plugin.json", plugin_extension_value_string),
+    ("plugin.json", plugin_author_name_int),
+    ("mcp.json", server_extension_value_string),
+    ("mcp.json", timeout_bool),
+    ("hooks.json", hook_extension_value_string),
+    ("registry.json", registry_pinned_int),
 ]:
     run_case(set_json(file, mutate), True)
 print("PASS validator gates")

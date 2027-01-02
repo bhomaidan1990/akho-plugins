@@ -50,6 +50,12 @@ def optional_string(obj, field, label):
     if field in obj and not isinstance(obj[field], str):
         errors.append(f"{label}.{field} must be a string")
 
+def extensions_map(value, label):
+    value = mapping(value, label)
+    for namespace, extension in value.items():
+        mapping(extension, f"{label}.{namespace}")
+    return value
+
 plugin = load("plugin.json")
 if plugin.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json": errors.append("plugin $schema")
 allowed = {"$schema","name","displayName","version","description","author","homepage","repository","license","privacyPolicyUrl","termsOfServiceUrl","keywords","extensions"}
@@ -57,9 +63,12 @@ for k in plugin:
     if k not in allowed: errors.append(f"plugin unknown field {k}")
 for field in ("name","displayName","version","description","homepage","repository","license","privacyPolicyUrl","termsOfServiceUrl"):
     optional_string(plugin, field, "plugin")
-if "author" in plugin: mapping(plugin["author"], "plugin.author")
+if "author" in plugin:
+    author = mapping(plugin["author"], "plugin.author")
+    for field in ("name","url","email"):
+        optional_string(author, field, "plugin.author")
 if "keywords" in plugin: string_list(plugin["keywords"], "plugin.keywords")
-if "extensions" in plugin: mapping(plugin["extensions"], "plugin.extensions")
+if "extensions" in plugin: extensions_map(plugin["extensions"], "plugin.extensions")
 name = plugin.get("name", "")
 if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]([a-z0-9.-]{0,62}[a-z0-9])?", name) or "--" in name or ".." in name: errors.append("plugin name")
 
@@ -128,7 +137,7 @@ for sid, raw_srv in servers.items():
             if credential_re.search(h) or "${{ secrets." in v:
                 errors.append(f"{sid} credential header {h} must use com.akho.backend secretHeaders")
     if t not in ("stdio","streamable-http","sse"): errors.append(f"{sid} type")
-    extensions = mapping(srv.get("extensions", {}), f"{sid}.extensions")
+    extensions = extensions_map(srv.get("extensions", {}), f"{sid}.extensions")
     ext = mapping(extensions.get("com.akho.backend", {}), f"{sid}.extensions.com.akho.backend")
     allowed_ext = {"secretEnv","secretHeaders","secretUrl","workingDirectory","localCommand","sessionRecovery","timeout","apiKey"}
     for k in ext:
@@ -142,7 +151,7 @@ for sid, raw_srv in servers.items():
         errors.append(f"{sid} secretUrl must contain a secret reference")
     if isinstance(ext.get("apiKey"), str) and not secret_re.fullmatch(ext["apiKey"]):
         errors.append(f"{sid} apiKey must be a secret reference")
-    if "timeout" in ext and not isinstance(ext["timeout"], (int, float)):
+    if "timeout" in ext and (isinstance(ext["timeout"], bool) or not isinstance(ext["timeout"], (int, float))):
         errors.append(f"{sid} timeout must be a number")
     sr = ext.get("sessionRecovery")
     if sr is not None:
@@ -175,7 +184,7 @@ for ev, raw_handlers in hooks.items():
         command = h.get("command")
         if not isinstance(command, str) or not command or " " in command: errors.append(f"hook {ev} command")
         if "args" in h: string_list(h["args"], f"hook {ev}.args")
-        if "extensions" in h: mapping(h["extensions"], f"hook {ev}.extensions")
+        if "extensions" in h: extensions_map(h["extensions"], f"hook {ev}.extensions")
 
 registry = load("registry.json")
 for field in ("name","version","spec"):
@@ -220,7 +229,7 @@ if not isinstance(registry_hooks, list):
     errors.append("registry.hooks must be a list"); registry_hooks = []
 if registry_hooks != [] and not hooks: errors.append("registry hooks mismatch")
 for m in registry_mcps:
-    if not m.get("pinned"): errors.append(f"registry {m.get('id')} unpinned")
+    if not isinstance(m.get("pinned"), str) or not m["pinned"]: errors.append(f"registry {m.get('id')} unpinned")
     server = servers.get(m.get("id"))
     server = server if isinstance(server, dict) else {}
     extensions = server.get("extensions")
