@@ -1,4 +1,8 @@
-import json, os, re, sys
+import hashlib, json, os, re, sys
+try:
+    import yaml
+except ImportError:
+    print('FAIL PyYAML is required: python3 -m pip install pyyaml'); sys.exit(1)
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(name):
     with open(os.path.join(root, name)) as f: return json.load(f)
@@ -14,12 +18,28 @@ skills = sorted(os.listdir(os.path.join(root,"skills")))
 for s in skills:
     p = os.path.join(root,"skills",s,"SKILL.md")
     if not os.path.isfile(p): errors.append(f"skill {s} missing SKILL.md"); continue
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", s) or len(s) > 64: errors.append(f"skill {s} name pattern")
+    if re.search(r"(^|[-_])(demo|fixture)([-_]|$)", s, re.I): errors.append(f"skill {s} demo or fixture skills must not ship")
     text = open(p).read()
-    m = re.search(r"^name:\s*(\S+)", text, re.M)
-    if not m or m.group(1) != s: errors.append(f"skill {s} frontmatter name")
-    if not re.search(r"^description:\s*\S", text, re.M): errors.append(f"skill {s} description")
-    if 'preload: "true"' not in text: errors.append(f"skill {s} preload metadata")
-    if "demo" in s or "fixture" in s: errors.append(f"skill {s} demo or fixture skills must not ship")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---" or "---" not in [line.strip() for line in lines[1:]]:
+        errors.append(f"skill {s} frontmatter missing"); continue
+    end = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
+    try:
+        frontmatter = yaml.safe_load("\n".join(lines[1:end]))
+    except yaml.YAMLError:
+        errors.append(f"skill {s} frontmatter invalid YAML"); continue
+    if not isinstance(frontmatter, dict):
+        errors.append(f"skill {s} frontmatter not a mapping"); continue
+    if frontmatter.get("name") != s: errors.append(f"skill {s} frontmatter name")
+    description = frontmatter.get("description")
+    if not isinstance(description, str) or not description.strip() or len(description.strip()) > 1024:
+        errors.append(f"skill {s} description")
+    metadata = frontmatter.get("metadata")
+    if not isinstance(metadata, dict) or metadata.get("preload") != "true":
+        errors.append(f"skill {s} preload metadata")
+    elif any(not isinstance(v, str) for v in metadata.values()):
+        errors.append(f"skill {s} metadata values must be strings")
 mcp = load("mcp.json")
 if set(mcp) != {"$schema","mcpServers"}: errors.append("mcp top-level")
 if mcp.get("$schema") != "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json": errors.append("mcp $schema")
@@ -79,6 +99,13 @@ if registry.get("name") != plugin.get("name"): errors.append("registry/plugin na
 if [s["name"] for s in registry["skills"]] != skills: errors.append("registry skills mismatch")
 for s in registry["skills"]:
     if s.get("path") != f"skills/{s.get('name')}/SKILL.md": errors.append(f"registry skill {s.get('name')} path")
+    if re.search(r"(^|[-_])(demo|fixture)([-_]|$)", str(s.get("name", "")), re.I):
+        errors.append(f"registry skill {s.get('name')} demo or fixture skills must not ship")
+    for field in ("sha256", "hash"):
+        if field in s:
+            digest = hashlib.sha256(open(os.path.join(root, s["path"]), "rb").read()).hexdigest() if s.get("path") and os.path.isfile(os.path.join(root, s["path"])) else ""
+            if not re.fullmatch(r"[0-9a-f]{64}", str(s[field])) or s[field] != digest:
+                errors.append(f"registry skill {s.get('name')} {field} mismatch")
 if sorted(m["id"] for m in registry["mcps"]) != sorted(mcp["mcpServers"]): errors.append("registry mcps mismatch")
 if registry["hooks"] != [] and not hooks["hooks"]: errors.append("registry hooks mismatch")
 for m in registry["mcps"]:
