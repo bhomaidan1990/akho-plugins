@@ -21,5 +21,10 @@ must not carry fixture or demo skills; their tests generate temporary
 skills at runtime or read this repo through `AKHO_PLUGINS_DIR`. Demo
 and fixture skills are never added to `skills/` or `registry.json`.
 
+Archify is an optional startDisabled external MCP, see
+`skills/archify/SKILL.md`, `scripts/run-archify-mcp.sh`, and
+`THIRD_PARTY_NOTICES.md`. code-review-graph stays the default review
+context.
+
 Validate: `python3 scripts/validate.py`
 Test validator gates: `python3 scripts/test_validate.py`

@@ -4,6 +4,10 @@
   "spec": "1.1.0",
   "skills": [
     {
+      "name": "archify",
+      "path": "skills/archify/SKILL.md"
+    },
+    {
       "name": "chrome-devtools",
       "path": "skills/chrome-devtools/SKILL.md"
     },
@@ -148,6 +152,15 @@
       "homepage": "https://github.com/tirth8205/code-review-graph",
       "pinned": "2.4.0.1",
       "startDisabled": false,
+      "secrets": [],
+      "thirdParty": true
+    },
+    {
+      "id": "archify",
+      "title": "Archify",
+      "homepage": "https://github.com/tt-a1i/archify",
+      "pinned": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+      "startDisabled": true,
       "secrets": [],
       "thirdParty": true
     }

@@ -242,6 +242,23 @@ for m in registry_mcps:
         if f"secrets.{secret}" not in ext_text: errors.append(f"registry {m.get('id')} secret {secret} not referenced in com.akho.backend extension")
     for secret in re.findall(r"secrets\.([A-Za-z0-9_]+)", ext_text):
         if secret not in secrets: errors.append(f"registry {m.get('id')} secret {secret} referenced but not declared")
+archify = next((m for m in registry_mcps if m.get("id") == "archify"), None)
+if archify is not None:
+    if archify.get("pinned") != "faace4a9443c8550326b4b101224db7cfcfc6c0c": errors.append("archify pin")
+    if archify.get("startDisabled") is not True: errors.append("archify startDisabled")
+    if archify.get("thirdParty") is not True: errors.append("archify thirdParty")
+    if archify.get("secrets") != []: errors.append("archify secrets")
+    srv = servers.get("archify", {})
+    if srv.get("command") != "scripts/run-archify-mcp.sh": errors.append("archify launcher command")
+    env = srv.get("env", {}) if isinstance(srv.get("env", {}), dict) else {}
+    if env.get("NO_UPDATE_NOTIFIER") != "1" or env.get("ARCHIFY_NO_UPDATE_CHECK") != "1": errors.append("archify update checks must be disabled")
+    launcher = os.path.join(root, "scripts", "run-archify-mcp.sh")
+    if not os.path.isfile(launcher) or not os.access(launcher, os.X_OK): errors.append("archify launcher missing or not executable")
+    else:
+        launcher_text = open(launcher).read()
+        for needle in ("faace4a9443c8550326b4b101224db7cfcfc6c0c", "--network none", "--read-only", ":/repo:ro", ":/archify:ro", ":/out:rw", "raw-facts.json"):
+            if needle not in launcher_text: errors.append(f"archify launcher missing {needle}")
+    if not os.path.isfile(os.path.join(root, "THIRD_PARTY_NOTICES.md")): errors.append("THIRD_PARTY_NOTICES.md missing")
 if errors:
     print("FAIL"); [print(" -", e) for e in errors]; sys.exit(1)
 print(f"PASS skills={len(skills)} mcps={len(servers)} hooks={sum(len(v) for v in hooks.values() if isinstance(v, list))}")
