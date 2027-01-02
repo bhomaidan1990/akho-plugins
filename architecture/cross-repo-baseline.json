@@ -1,0 +1,233 @@
+{
+  "baselineHash": "0f8f5d464cbfe3c1f85595a89b4aee516cde4e52461853f547995f40d9033e88",
+  "componentMap": [
+    {
+      "commit": null,
+      "component": "frontend",
+      "name": "akho-frontend",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "backend",
+      "name": "akho-backend",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "editor",
+      "name": "akho-code-editor",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "plugins",
+      "name": "akho-plugins",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "inference",
+      "name": "akho-inference",
+      "status": "not-captured"
+    }
+  ],
+  "generatedBy": "scripts/architecture_baseline.py cross-repo, generated, never hand edited",
+  "provenance": {
+    "configHash": "ba8ef472794816982727feca146c1509cabbfb6d55f3e200c83a423dfcfa2cf1",
+    "manifestHash": "c3730c35dd1d6173abf892433e838d23b5589000bff659f8436ad89291213200",
+    "registryHash": "cd467ce7a8d9beebb9b83d3338c9b8efe901f18c8007980e475b57888d4cf4af",
+    "timestamp": "2027-01-02T09:05:26+01:00",
+    "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c"
+  },
+  "registry": {
+    "mcps": [
+      {
+        "id": "archify",
+        "pinned": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "blender-lab",
+        "pinned": "dbbf836ad4b1025f14a2b3b504c43903f39e0b04",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "chrome-devtools",
+        "pinned": "1.17.0",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "code-review-graph",
+        "pinned": "2.4.0.1",
+        "startDisabled": false,
+        "thirdParty": true
+      },
+      {
+        "id": "crawl4ai",
+        "pinned": "hosted",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "ffmpeg",
+        "pinned": "5.5.0",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "github",
+        "pinned": "hosted",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "next-ai-draw-io",
+        "pinned": "0.4.15",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "penpot",
+        "pinned": "self-hosted or hosted",
+        "startDisabled": true,
+        "thirdParty": true
+      }
+    ],
+    "name": "akho-plugins",
+    "registryHash": "cd467ce7a8d9beebb9b83d3338c9b8efe901f18c8007980e475b57888d4cf4af",
+    "skills": [
+      "archify",
+      "architecture-baseline",
+      "chrome-devtools",
+      "code-review",
+      "diagnosing-bugs",
+      "ffmpeg",
+      "grill-me",
+      "handoff",
+      "hit-miss-pick",
+      "lfm3",
+      "multi-step-plan",
+      "penpot",
+      "ponytail",
+      "ponytail-audit",
+      "ponytail-review",
+      "prototype",
+      "random-pick",
+      "research",
+      "tdd"
+    ],
+    "spec": "1.1.0",
+    "version": "0.1.1"
+  },
+  "repos": [
+    {
+      "commit": null,
+      "component": "frontend",
+      "name": "akho-frontend",
+      "reason": "checkout not provided, capture is explicit and never invented",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "backend",
+      "name": "akho-backend",
+      "reason": "checkout not provided, capture is explicit and never invented",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "editor",
+      "name": "akho-code-editor",
+      "reason": "checkout not provided, capture is explicit and never invented",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "plugins",
+      "name": "akho-plugins",
+      "reason": "checkout not provided, capture is explicit and never invented",
+      "status": "not-captured"
+    },
+    {
+      "commit": null,
+      "component": "inference",
+      "name": "akho-inference",
+      "reason": "checkout not provided, capture is explicit and never invented",
+      "status": "not-captured"
+    }
+  ],
+  "schema": "akho.cross-repo-baseline/1",
+  "status": "partial",
+  "upstream": {
+    "archify": {
+      "id": "archify",
+      "liveExecution": "parked-not-run",
+      "network": "none",
+      "pinned": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+      "sandboxed": true,
+      "startDisabled": true,
+      "vendored": false
+    },
+    "pinnedComponents": [
+      {
+        "id": "archify",
+        "pinned": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "blender-lab",
+        "pinned": "dbbf836ad4b1025f14a2b3b504c43903f39e0b04",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "chrome-devtools",
+        "pinned": "1.17.0",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "code-review-graph",
+        "pinned": "2.4.0.1",
+        "startDisabled": false,
+        "thirdParty": true
+      },
+      {
+        "id": "crawl4ai",
+        "pinned": "hosted",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "ffmpeg",
+        "pinned": "5.5.0",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "github",
+        "pinned": "hosted",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "next-ai-draw-io",
+        "pinned": "0.4.15",
+        "startDisabled": true,
+        "thirdParty": true
+      },
+      {
+        "id": "penpot",
+        "pinned": "self-hosted or hosted",
+        "startDisabled": true,
+        "thirdParty": true
+      }
+    ]
+  },
+  "version": 1
+}

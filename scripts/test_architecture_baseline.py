@@ -19,7 +19,10 @@ with tempfile.TemporaryDirectory() as tmp:
     open(os.path.join(repo, "src/b.ts"), "w").write("import {a} from './a';\nexport const b = 1;\n")
     git(repo, "add", "-A"); git(repo, "commit", "-qm", "one")
     findings = os.path.join(tmp, "findings.json")
-    json.dump({"findings": [{"rule": "complexity/function", "path": "src/a.ts"},
+    commit1 = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    json.dump({"provenance": {"repoCommit": commit1, "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+                              "configHash": "c" * 64, "timestamp": "2027-01-02T00:00:00+01:00"},
+               "findings": [{"rule": "complexity/function", "path": "src/a.ts"},
                             {"rule": "import-cycle", "path": "src/a.ts"}]}, open(findings, "w"))
     outs = []
     for name in ("out1", "out2"):
@@ -33,7 +36,18 @@ with tempfile.TemporaryDirectory() as tmp:
     doc = json.loads(b1)
     check("provenance", all(doc["provenance"].get(k) for k in ("repoCommit", "toolCommit", "configHash", "timestamp")))
     check("cycle detected", doc["cycles"] == [["src/a.ts", "src/b.ts"]], str(doc["cycles"]))
-    check("complexity noise filtered", doc["filteredNoiseFindings"] == 1 and len(doc["findings"]) == 1)
+    check("hotspots not complexity noise", "filteredNoiseFindings" not in doc and len(doc["findings"]) == 2
+          and doc["hotspotRanking"]["semantics"] == "hotspot ranking, not a complexity score"
+          and doc["hotspots"][0] == {"path": "src/a.ts", "lines": 2, "inbound": 1, "outbound": 1,
+                                     "complexityFindings": 1, "score": 62, "rank": 1}
+          and doc["hotspots"][1]["path"] == "src/b.ts" and doc["hotspots"][1]["rank"] == 2, str(doc.get("hotspots")))
+    check("archify findings provenance", doc["archify"]["startDisabled"] is True and doc["archify"]["sandboxed"] is True
+          and doc["archify"]["network"] == "none" and doc["archify"]["liveExecution"] == "parked-not-run"
+          and doc["archify"]["findingsProvenance"]["repoCommit"] == commit1)
+    bad = os.path.join(tmp, "bad-findings.json")
+    json.dump({"findings": []}, open(bad, "w"))
+    r = run("baseline", "--repo", repo, "--out", os.path.join(tmp, "badout"), "--findings", bad)
+    check("archify findings without provenance rejected", r.returncode != 0 and "provenance" in r.stderr, r.stderr)
     r = run("baseline", "--repo", repo, "--out", os.path.join(repo, "inside"))
     check("out inside repo rejected", r.returncode != 0 and "outside" in r.stderr)
     link = os.path.join(tmp, "link"); os.symlink(repo, link)
@@ -80,10 +94,94 @@ with tempfile.TemporaryDirectory() as tmp:
     doc5 = json.load(open(os.path.join(out5, "baseline.json")))
     check("capture limit unsupported explicit", r.returncode == 0 and doc5["status"] == "unsupported"
           and doc5["unsupported"][0]["reason"] == "capture-limit")
+    outside = os.path.join(tmp, "outside.ts")
+    open(outside, "w").write("import {b} from './src/b';\n" + "export const x = 1;\n" * 50)
+    linkrepo = os.path.join(tmp, "linkrepo"); os.makedirs(os.path.join(linkrepo, "src"))
+    git(linkrepo, "init", "-q")
+    open(os.path.join(linkrepo, "src/b.ts"), "w").write("export const b = 1;\n")
+    os.symlink(outside, os.path.join(linkrepo, "src/link.ts"))
+    os.symlink(os.path.join(tmp, "outside-dir"), os.path.join(linkrepo, "src/dirlink"))
+    os.makedirs(os.path.join(tmp, "outside-dir"))
+    open(os.path.join(tmp, "outside-dir/deep.ts"), "w").write("import {b} from '../b';\n")
+    git(linkrepo, "add", "-A"); git(linkrepo, "commit", "-qm", "links")
+    outlink = os.path.join(tmp, "outlink")
+    r = run("baseline", "--repo", linkrepo, "--out", outlink)
+    docl = json.load(open(os.path.join(outlink, "baseline.json"))) if r.returncode == 0 else {}
+    check("source symlink confinement", r.returncode == 0 and docl.get("status") == "unsupported"
+          and {c["path"] for c in docl.get("confinedSources", [])} == {"src/link.ts"}
+          and all(h["path"] != "src/link.ts" for h in docl.get("hotspots", []))
+          and all(e[0] != "src/link.ts" for e in docl.get("edges", []))
+          and any(u["reason"] == "source-symlink-escape" for u in docl.get("unsupported", [])), r.stderr + str(docl.get("confinedSources")))
+    ledger = os.path.join(tmp, "ledger.json")
+    json.dump({"schema": "akho.ledger-evidence/1",
+               "provenance": {"repoCommit": commit1, "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+                              "configHash": "d" * 64, "timestamp": "2027-01-02T00:00:00+01:00", "source": "fixture-ledger"},
+               "evidence": [{"claim": "cycle removed", "source": "drift.json", "confidence": "high"},
+                            {"claim": "hotspot ranked", "source": "baseline.json", "confidence": "medium"}]},
+              open(ledger, "w"))
+    pkt2 = os.path.join(tmp, "packet2")
+    r = run("packet", "--baseline", os.path.join(outs[0], "baseline.json"),
+            "--drift", os.path.join(drifts[0], "drift.json"), "--out", pkt2,
+            "--repo", repo, "--ledger", ledger)
+    text2 = open(os.path.join(pkt2, "review-packet.md")).read() if r.returncode == 0 else ""
+    check("ledger integration provenance", r.returncode == 0 and "fixture-ledger" in text2 and "cycle removed" in text2
+          and "source: drift.json" in text2 and "confidence: high" in text2 and commit1 in text2, r.stderr + text2)
+    badledger = os.path.join(tmp, "bad-ledger.json")
+    json.dump({"evidence": [{"claim": "x"}]}, open(badledger, "w"))
+    r = run("packet", "--baseline", os.path.join(outs[0], "baseline.json"),
+            "--drift", os.path.join(drifts[0], "drift.json"), "--out", os.path.join(tmp, "packet3"),
+            "--repo", repo, "--ledger", badledger)
+    check("ledger without provenance rejected", r.returncode != 0 and "ledger" in r.stderr, r.stderr)
+    components = [("frontend", "akho-frontend"), ("backend", "akho-backend"), ("editor", "akho-code-editor"),
+                  ("plugins", "akho-plugins"), ("inference", "akho-inference")]
+    manifest_repos = []
+    for comp, name in components:
+        rdir = os.path.join(tmp, "cross", name); os.makedirs(os.path.join(rdir, "src"))
+        git(rdir, "init", "-q")
+        open(os.path.join(rdir, "src/main.ts"), "w").write("export const main = 1;\n")
+        git(rdir, "add", "-A"); git(rdir, "commit", "-qm", comp)
+        manifest_repos.append({"component": comp, "name": name, "path": rdir})
+    manifest = os.path.join(tmp, "manifest.json")
+    json.dump({"repos": manifest_repos}, open(manifest, "w"))
+    cross_outs = []
+    for nm in ("cross1", "cross2"):
+        out = os.path.join(tmp, nm); cross_outs.append(out)
+        r = run("cross-repo", "--manifest", manifest, "--registry", os.path.join(root, "registry.json"),
+                "--out", out, "--timestamp", "2027-01-02T00:00:00+01:00")
+        check(f"cross-repo {nm}", r.returncode == 0, r.stderr)
+    c1 = open(os.path.join(cross_outs[0], "cross-repo-baseline.json"), "rb").read()
+    check("cross-repo twice byte identical", c1 == open(os.path.join(cross_outs[1], "cross-repo-baseline.json"), "rb").read())
+    cross = json.loads(c1)
+    check("cross-repo named repos registry upstream", cross["schema"] == "akho.cross-repo-baseline/1" and cross["version"] == 1
+          and cross["status"] == "complete"
+          and [c["component"] for c in cross["componentMap"]] == [c for c, _ in components]
+          and all(c["commit"] and c["status"] == "ok" for c in cross["componentMap"])
+          and "architecture-baseline" in cross["registry"]["skills"]
+          and cross["registry"]["registryHash"]
+          and cross["upstream"]["archify"] == {"id": "archify", "pinned": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+                                                "startDisabled": True, "sandboxed": True, "network": "none",
+                                                "vendored": False, "liveExecution": "parked-not-run"}
+          and any(u["id"] == "archify" for u in cross["upstream"]["pinnedComponents"])
+          and all(cross["provenance"].get(k) for k in ("toolCommit", "configHash", "timestamp", "registryHash", "manifestHash")),
+          str(cross.get("componentMap")))
 reg = json.load(open(os.path.join(root, "registry.json")))
 check("registry skill", any(s["name"] == "architecture-baseline" for s in reg["skills"]))
 check("archify stays startDisabled", next(m for m in reg["mcps"] if m["id"] == "archify")["startDisabled"] is True)
 skill = open(os.path.join(root, "skills/architecture-baseline/SKILL.md")).read()
 check("skill conditions", all(s in skill for s in ("baseline", "drift", "capture-limit", "code-review-graph",
-                                                   "startDisabled", "config hash", "never invent")))
+                                                   "startDisabled", "config hash", "never invent", "cross-repo",
+                                                   "hotspot ranking, not a complexity score", "source symlink",
+                                                   "ledger", "PARKED", "live Archify launcher execution: NOT RUN")))
+artifact = json.load(open(os.path.join(root, "architecture/cross-repo-baseline.json")))
+check("versioned artifact in akho-plugins", artifact["schema"] == "akho.cross-repo-baseline/1" and artifact["version"] == 1
+      and [c["component"] for c in artifact["componentMap"]] == ["frontend", "backend", "editor", "plugins", "inference"]
+      and artifact["status"] == "partial"
+      and all(c["status"] == "not-captured" and c["commit"] is None for c in artifact["componentMap"])
+      and artifact["upstream"]["archify"]["startDisabled"] is True
+      and artifact["upstream"]["archify"]["vendored"] is False
+      and artifact["upstream"]["archify"]["liveExecution"] == "parked-not-run")
+import hashlib
+canon = json.dumps(reg, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+check("artifact registry snapshot current", artifact["registry"]["registryHash"] == hashlib.sha256(canon.encode()).hexdigest()
+      and artifact["provenance"]["registryHash"] == artifact["registry"]["registryHash"])
 print("PASS architecture baseline gates")
