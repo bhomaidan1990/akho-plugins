@@ -3,6 +3,7 @@ import argparse, hashlib, json, os, re, subprocess, sys, tempfile
 PIN = "faace4a9443c8550326b4b101224db7cfcfc6c0c"
 BLOB_LIMIT = 16 * 1024 * 1024
 JS_TS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+SOURCE_EXTS = JS_TS + (".py", ".sh")
 IMPORT_RE = re.compile(r"""(?:from\s+|import\s*\(\s*|require\s*\(\s*)['"](\.[^'"]+)['"]""")
 HOTSPOT_FORMULA = "lines + 25*(inbound+outbound) + 10*complexityFindings"
 REQUIRED_COMPONENTS = ["frontend", "backend", "editor", "plugins", "inference"]
@@ -109,13 +110,16 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
         parts = meta.split()
         if len(parts) == 4 and parts[3].isdigit(): sizes[path] = int(parts[3])
     oversized = sorted(p for p, s in sizes.items() if s > BLOB_LIMIT)
-    sources = [p for p in tracked if p.endswith(JS_TS)]
+    sources = [p for p in tracked if p.endswith(SOURCE_EXTS)]
+    oversized_sources = [p for p in oversized if p.endswith(SOURCE_EXTS)]
+    excluded_assets = [{"path": p, "bytes": sizes[p], "reason": "oversized-non-source-asset-not-captured"}
+                       for p in oversized if p not in oversized_sources]
     unsupported = []
     if dirty_paths: unsupported.append({"reason": "dirty-working-tree",
                                         "detail": "tracked working tree differs from the captured commit",
                                         "paths": dirty_paths})
-    if oversized: unsupported.append({"reason": "capture-limit", "detail": f"tracked blob over 16MiB: {oversized[0]}", "paths": oversized})
-    if not sources: unsupported.append({"reason": "no-js-ts-sources", "detail": "repo has no JS or TS sources"})
+    if oversized_sources: unsupported.append({"reason": "capture-limit", "detail": f"source blob over 16MiB: {oversized_sources[0]}", "paths": oversized_sources})
+    if not sources: unsupported.append({"reason": "no-sources", "detail": "repo has no JS, TS, Python, or shell sources"})
     findings, findings_prov = parse_findings(findings_value, commit)
     complexity_by_path = {}
     for item in findings:
@@ -125,6 +129,7 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
     edges, lines_by_path, confined = set(), {}, []
     tracked_set = set(tracked)
     for path in sources:
+        if path in oversized_sources: continue
         full = os.path.join(repo, path)
         real = os.path.realpath(full)
         if os.path.islink(full) or not (real == repo or real.startswith(repo + os.sep)):
@@ -134,7 +139,7 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
             with open(full, errors="replace") as f: text = f.read()
         except OSError: continue
         lines_by_path[path] = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
-        for spec in IMPORT_RE.findall(text):
+        for spec in IMPORT_RE.findall(text) if path.endswith(JS_TS) else []:
             target = resolve_edge(path, spec, tracked_set)
             if target and target != path: edges.add((path, target))
     if confined:
@@ -158,7 +163,7 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
     for path in tracked:
         top = path.split("/")[0] if "/" in path else "(root)"
         modules[top] = modules.get(top, 0) + 1
-    config = {"pin": PIN, "blobLimit": BLOB_LIMIT, "hotspotFormula": HOTSPOT_FORMULA,
+    config = {"pin": PIN, "blobLimit": BLOB_LIMIT, "sourceExts": list(SOURCE_EXTS), "hotspotFormula": HOTSPOT_FORMULA,
               "constraints": load_json_arg(constraints, "constraints") or []}
     doc = {
         "schema": "akho.architecture-baseline/1",
@@ -175,6 +180,7 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
         "modules": [{"name": k, "files": modules[k]} for k in sorted(modules)],
         "files": tracked,
         "sources": sources,
+        "excludedAssets": excluded_assets,
         "confinedSources": sorted(confined, key=lambda c: c["path"]),
         "edges": [list(e) for e in sorted(edges)],
         "cycles": cycles(sorted(edges)),
@@ -223,7 +229,8 @@ def cross_repo(args):
                         "status": snap["status"], "commit": snap["provenance"]["repoCommit"],
                         "provenance": snap["provenance"], "unsupported": snap["unsupported"],
                         "modules": snap["modules"], "files": len(snap["files"]),
-                        "sources": len(snap["sources"]), "confinedSources": snap["confinedSources"],
+                        "sources": len(snap["sources"]), "excludedAssets": snap["excludedAssets"],
+                        "confinedSources": snap["confinedSources"],
                         "edges": snap["edges"], "cycles": snap["cycles"],
                         "hotspotRanking": snap["hotspotRanking"], "hotspots": snap["hotspots"],
                         "baselineHash": snap["baselineHash"]})

@@ -30,8 +30,10 @@ every request.
   score. Lead with import cycles, layer, and coupling findings, and
   spot-check sampled findings in source before claiming them.
 - Drift is explicit unsupported when Archify reports a capture limit,
-  for example a tracked blob over 16MiB, or when the repo has no JS or
-  TS sources. Report that as unsupported, not as a pass or a code defect.
+  for example a source blob over 16MiB, or when the repo has no JS,
+  TS, Python, or shell sources. Oversized non-source assets are
+  excludedAssets in the baseline, not unsupported. Report unsupported
+  as unsupported, not as a pass or a code defect.
 - Record the resolved repo commit (symbolic HEAD, packed refs, and
   linked worktrees resolve to a full commit, never a ref name, and a
   ref that escapes the git directory is rejected; when no commit can

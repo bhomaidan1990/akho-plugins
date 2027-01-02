@@ -83,8 +83,18 @@ with tempfile.TemporaryDirectory() as tmp:
     out4 = os.path.join(tmp, "out4")
     r = run("baseline", "--repo", empty, "--out", out4)
     doc4 = json.load(open(os.path.join(out4, "baseline.json")))
-    check("no JS TS unsupported explicit", r.returncode == 0 and doc4["status"] == "unsupported"
-          and doc4["unsupported"][0]["reason"] == "no-js-ts-sources")
+    check("no sources unsupported explicit", r.returncode == 0 and doc4["status"] == "unsupported"
+          and doc4["unsupported"][0]["reason"] == "no-sources")
+    pyrepo = os.path.join(tmp, "pyrepo"); os.makedirs(os.path.join(pyrepo, "scripts")); git(pyrepo, "init", "-q")
+    open(os.path.join(pyrepo, "scripts/tool.py"), "w").write("print(1)\n")
+    open(os.path.join(pyrepo, "run.sh"), "w").write("echo ok\n")
+    git(pyrepo, "add", "-A"); git(pyrepo, "commit", "-qm", "py")
+    outpy = os.path.join(tmp, "outpy")
+    r = run("baseline", "--repo", pyrepo, "--out", outpy)
+    docpy = json.load(open(os.path.join(outpy, "baseline.json")))
+    check("python shell sources captured ok", r.returncode == 0 and docpy["status"] == "ok"
+          and docpy["sources"] == ["run.sh", "scripts/tool.py"]
+          and {h["path"] for h in docpy["hotspots"]} == {"run.sh", "scripts/tool.py"}, r.stderr)
     big = os.path.join(tmp, "big"); os.makedirs(big); git(big, "init", "-q")
     open(os.path.join(big, "a.ts"), "w").write("export const a = 1;\n")
     with open(os.path.join(big, "model.bin"), "wb") as f: f.write(b"x" * (16 * 1024 * 1024 + 1))
@@ -92,8 +102,20 @@ with tempfile.TemporaryDirectory() as tmp:
     out5 = os.path.join(tmp, "out5")
     r = run("baseline", "--repo", big, "--out", out5)
     doc5 = json.load(open(os.path.join(out5, "baseline.json")))
-    check("capture limit unsupported explicit", r.returncode == 0 and doc5["status"] == "unsupported"
-          and doc5["unsupported"][0]["reason"] == "capture-limit")
+    check("oversized asset excluded not unsupported", r.returncode == 0 and doc5["status"] == "ok"
+          and doc5["unsupported"] == []
+          and doc5["excludedAssets"][0]["path"] == "model.bin"
+          and doc5["excludedAssets"][0]["bytes"] > 16 * 1024 * 1024, r.stderr)
+    bigsrc = os.path.join(tmp, "bigsrc"); os.makedirs(bigsrc); git(bigsrc, "init", "-q")
+    with open(os.path.join(bigsrc, "big.ts"), "w") as f: f.write("export const x = 1;\n" * 900000)
+    git(bigsrc, "add", "-A"); git(bigsrc, "commit", "-qm", "bigsrc")
+    out6 = os.path.join(tmp, "out6")
+    r = run("baseline", "--repo", bigsrc, "--out", out6)
+    doc6 = json.load(open(os.path.join(out6, "baseline.json")))
+    check("capture limit oversized source explicit", r.returncode == 0 and doc6["status"] == "unsupported"
+          and doc6["unsupported"][0]["reason"] == "capture-limit"
+          and doc6["unsupported"][0]["paths"] == ["big.ts"]
+          and all(h["path"] != "big.ts" for h in doc6["hotspots"]), r.stderr)
     outside = os.path.join(tmp, "outside.ts")
     open(outside, "w").write("import {b} from './src/b';\n" + "export const x = 1;\n" * 50)
     linkrepo = os.path.join(tmp, "linkrepo"); os.makedirs(os.path.join(linkrepo, "src"))
