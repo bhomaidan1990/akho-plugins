@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 pin = "faace4a9443c8550326b4b101224db7cfcfc6c0c"
 def check(name, ok, detail=""):
@@ -21,7 +21,7 @@ check("live launcher parked explicit", "PARKED" in skill and "live Archify launc
 launcher = os.path.join(root, "scripts/run-archify-mcp.sh")
 check("shell syntax", subprocess.run(["bash", "-n", launcher]).returncode == 0)
 text = open(launcher).read()
-check("sandbox flags", all(s in text for s in ("--network none", "--read-only", "--cap-drop ALL", ":/repo:ro", ":/archify:ro", ":/out:rw", "--memory 4g")))
+check("sandbox flags", all(s in text for s in ("--network none", "--read-only", "--cap-drop ALL", ":/repo:ro", ":/archify:ro", ":/out:rw", "--memory 4g", "node:24.24.0-bookworm-slim", "--tmpfs /tmp:rw,noexec,nosuid")))
 def run_launcher(checkout, workspace, artifact, mode="--check", extra=None):
     env = dict(os.environ, AKHO_ARCHIFY_CHECKOUT=checkout, AKHO_ARCHIFY_WORKSPACE=workspace, AKHO_ARCHIFY_ARTIFACT_DIR=artifact)
     if extra: env.update(extra)
@@ -103,4 +103,51 @@ with tempfile.TemporaryDirectory() as tmp:
     check("output cap scoped to current run", r.returncode != 0 and "exceeds cap" in r.stderr, r.stdout + r.stderr)
     r = run_launcher(checkout, workspace, artifact, "--cleanup", {"AKHO_ARCHIFY_RUN_ID": "../escape"})
     check("run id escape rejected", r.returncode != 0 and os.path.exists(os.path.join(artifact, "other-run/analysis/raw-facts.json")), r.stdout + r.stderr)
+    image = os.environ.get("AKHO_ARCHIFY_IMAGE", "node:24.24.0-bookworm-slim")
+    docker_ok = bool(shutil.which("docker")) and subprocess.run(
+        ["docker", "image", "inspect", image], capture_output=True).returncode == 0
+    if not docker_ok:
+        print(f"SKIP sandboxed launcher run test double, docker or pre-pulled image {image} unavailable, launcher never pulls")
+    else:
+        sb_checkout = os.path.join(tmp, "sandbox-checkout")
+        sb_workspace = os.path.join(tmp, "sandbox-repo")
+        sb_artifact = os.path.join(tmp, "sandbox-out")
+        os.makedirs(os.path.join(sb_checkout, ".git"))
+        os.makedirs(os.path.join(sb_checkout, "archify/bin"))
+        os.makedirs(os.path.join(sb_workspace, ".git"))
+        os.makedirs(os.path.join(sb_artifact, "other-run"))
+        open(os.path.join(sb_checkout, ".git/HEAD"), "w").write(pin + "\n")
+        open(os.path.join(sb_workspace, ".git/HEAD"), "w").write(commit + "\n")
+        open(os.path.join(sb_artifact, "other-run/raw-facts.json"), "w").write("{}")
+        open(os.path.join(sb_checkout, "archify/bin/archify.mjs"), "w").write(
+            "import fs from 'node:fs';\n"
+            "const result = {cwd: process.cwd(), home: process.env.HOME, repoWrite: false,"
+            " checkoutWrite: false, rootWrite: false, network: false, tmpWrite: false};\n"
+            "for (const [path, key] of [['/repo/escape', 'repoWrite'],"
+            " ['/archify/escape', 'checkoutWrite'], ['/escape', 'rootWrite']])"
+            " { try { fs.writeFileSync(path, 'x'); result[key] = true; } catch {} }\n"
+            "try { fs.writeFileSync('/tmp/tmp-escape', 'x'); result.tmpWrite = true; } catch {}\n"
+            "try { await fetch('https://example.com'); result.network = true; } catch {}\n"
+            "fs.writeFileSync('/out/raw-facts.json', '{}');\n"
+            "fs.writeFileSync('/out/page.html', '<html></html>');\n"
+            "fs.writeFileSync('/out/result.json', JSON.stringify(result));\n")
+        r = run_launcher(sb_checkout, sb_workspace, sb_artifact, "run",
+                         {"AKHO_ARCHIFY_RUN_ID": "sandbox-run", "AKHO_ARCHIFY_IMAGE": image,
+                          "AKHO_ARCHIFY_TIMEOUT_SECONDS": "120"})
+        run_dir = os.path.join(sb_artifact, "sandbox-run")
+        result = json.load(open(os.path.join(run_dir, "result.json"))) if r.returncode == 0 else {}
+        meta = json.load(open(os.path.join(run_dir, "archify-run.json"))) if r.returncode == 0 else {}
+        check("sandboxed launcher run test double network none read-only mounts writable artifact only",
+              r.returncode == 0 and result.get("cwd") == "/out" and result.get("home") == "/tmp"
+              and result.get("repoWrite") is False and result.get("checkoutWrite") is False
+              and result.get("rootWrite") is False and result.get("network") is False
+              and result.get("tmpWrite") is True
+              and not os.path.exists(os.path.join(sb_workspace, "escape"))
+              and not os.path.exists(os.path.join(sb_checkout, "escape"))
+              and not os.path.exists(os.path.join(run_dir, "raw-facts.json"))
+              and not os.path.exists(os.path.join(run_dir, "page.html"))
+              and os.path.exists(os.path.join(sb_artifact, "other-run/raw-facts.json"))
+              and meta.get("runId") == "sandbox-run" and meta.get("repoCommit") == commit
+              and meta.get("toolCommit") == pin and len(meta.get("configHash", "")) == 64,
+              r.stdout + r.stderr + str(result) + str(meta))
 print("PASS archify gates")
