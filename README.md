@@ -38,12 +38,16 @@ Validate: `python3 scripts/validate.py`
 Test validator gates: `python3 scripts/test_validate.py`
 
 Architecture baseline: `scripts/architecture_baseline.py` captures a
-single repo baseline, deterministic drift, a reviewer packet with
-ledger evidence provenance, and a cross-repo baseline covering
-frontend, backend, editor, plugins, and inference plus the registry
-and pinned upstream snapshot. The versioned artifact is
-`architecture/cross-repo-baseline.json`, generated from
-`architecture/cross-repo-manifest.json`, never hand edited. Repos
-without a provided checkout stay not-captured and the artifact stays
-partial. Hotspots use deterministic hotspot ranking, not a complexity
-score. See `skills/architecture-baseline/SKILL.md`.
+single repo baseline, deterministic drift, cross-repo drift between
+`akho.cross-repo-baseline/1` artifacts, a reviewer packet with the
+real backend TaskLedger and ProgressLedger adapter, and a cross-repo
+baseline covering frontend, backend, editor, plugins, and inference
+plus the registry and pinned upstream snapshot. The versioned
+artifact is `architecture/cross-repo-baseline.json` with captured
+component commits, generated outside the analyzed repos from
+`architecture/cross-repo-manifest.json` sibling checkout paths and
+copied in only by `publish-cross-repo` into the dedicated
+`architecture/` directory, never hand edited. A partial
+not-captured artifact is rejected by publish and is not final.
+Hotspots use deterministic hotspot ranking, not a complexity score.
+See `skills/architecture-baseline/SKILL.md`.

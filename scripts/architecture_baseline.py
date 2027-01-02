@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, hashlib, json, os, re, subprocess, sys
+import argparse, hashlib, json, os, re, subprocess, sys, tempfile
 PIN = "faace4a9443c8550326b4b101224db7cfcfc6c0c"
 BLOB_LIMIT = 16 * 1024 * 1024
 JS_TS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
@@ -97,6 +97,10 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
     repo = os.path.realpath(repo)
     if not os.path.isdir(repo): fail(f"repo missing at {repo}")
     commit = git(repo, "rev-parse", "HEAD").strip()
+    ref = subprocess.run(["git", "-C", repo, "symbolic-ref", "--short", "-q", "HEAD"],
+                         capture_output=True, text=True).stdout.strip() or "detached"
+    dirty_paths = sorted(line[3:] for line in
+                         git(repo, "status", "--porcelain", "--untracked-files=no").splitlines() if len(line) > 3)
     timestamp = timestamp or git(repo, "log", "-1", "--format=%cI").strip()
     tracked = sorted(git(repo, "ls-files").splitlines())
     sizes = {}
@@ -107,6 +111,9 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
     oversized = sorted(p for p, s in sizes.items() if s > BLOB_LIMIT)
     sources = [p for p in tracked if p.endswith(JS_TS)]
     unsupported = []
+    if dirty_paths: unsupported.append({"reason": "dirty-working-tree",
+                                        "detail": "tracked working tree differs from the captured commit",
+                                        "paths": dirty_paths})
     if oversized: unsupported.append({"reason": "capture-limit", "detail": f"tracked blob over 16MiB: {oversized[0]}", "paths": oversized})
     if not sources: unsupported.append({"reason": "no-js-ts-sources", "detail": "repo has no JS or TS sources"})
     findings, findings_prov = parse_findings(findings_value, commit)
@@ -157,7 +164,8 @@ def snapshot(repo, findings_value=None, constraints=None, coverage=None, ci_stat
         "schema": "akho.architecture-baseline/1",
         "status": "unsupported" if unsupported else "ok",
         "unsupported": unsupported,
-        "provenance": {"repoCommit": commit, "toolCommit": PIN,
+        "provenance": {"repoCommit": commit, "ref": ref, "dirty": bool(dirty_paths),
+                       "toolCommit": PIN,
                        "configHash": sha(canonical(config)), "timestamp": timestamp},
         "archify": dict(ARCHIFY_CONDITIONS, findingsProvenance=findings_prov),
         "constraints": config["constraints"],
@@ -199,13 +207,15 @@ def cross_repo(args):
     entries, component_map = [], []
     for entry in repos:
         path = entry.get("path")
-        if path and not os.path.isabs(path): path = os.path.join(manifest_dir, path)
-        if not path or not os.path.isdir(path):
+        if not isinstance(path, str) or not path.strip():
+            fail(f"manifest path for {entry.get('component')} must be a non-empty checkout path, null paths are not a final capture")
+        if not os.path.isabs(path): path = os.path.join(manifest_dir, path)
+        if not os.path.isdir(path):
             entries.append({"component": entry["component"], "name": entry.get("name"),
                             "status": "not-captured", "commit": None,
                             "reason": "checkout not provided, capture is explicit and never invented"})
             component_map.append({"component": entry["component"], "name": entry.get("name"),
-                                  "status": "not-captured", "commit": None})
+                                  "status": "not-captured", "commit": None, "ref": None})
             continue
         roots.append(path)
         snap = snapshot(path)
@@ -218,7 +228,8 @@ def cross_repo(args):
                         "hotspotRanking": snap["hotspotRanking"], "hotspots": snap["hotspots"],
                         "baselineHash": snap["baselineHash"]})
         component_map.append({"component": entry["component"], "name": entry.get("name"),
-                              "status": snap["status"], "commit": snap["provenance"]["repoCommit"]})
+                              "status": snap["status"], "commit": snap["provenance"]["repoCommit"],
+                              "ref": snap["provenance"]["ref"]})
     out = confined_out(roots, args.out)
     mcps = [{"id": m.get("id"), "pinned": m.get("pinned"), "startDisabled": m.get("startDisabled"),
              "thirdParty": m.get("thirdParty")} for m in registry.get("mcps", [])]
@@ -239,7 +250,9 @@ def cross_repo(args):
         "status": status,
         "generatedBy": "scripts/architecture_baseline.py cross-repo, generated, never hand edited",
         "provenance": {"toolCommit": PIN, "configHash": sha(canonical(config)), "timestamp": timestamp,
-                       "registryHash": registry_hash, "manifestHash": sha(canonical(manifest))},
+                       "registryHash": registry_hash,
+                       "manifestHash": sha(canonical([{"component": r.get("component"), "name": r.get("name")}
+                                                      for r in repos]))},
         "componentMap": component_map,
         "repos": entries,
         "registry": {"name": registry.get("name"), "version": registry.get("version"),
@@ -263,14 +276,139 @@ def load_baseline(path):
         fail(f"baseline without provenance is invalid: {path}")
     return doc
 
+def load_cross_repo(path):
+    with open(path) as f: text = f.read()
+    try: doc = json.loads(text)
+    except json.JSONDecodeError: fail(f"not a cross-repo baseline: {path}")
+    if not isinstance(doc, dict) or doc.get("schema") != "akho.cross-repo-baseline/1" or doc.get("version") != 1:
+        fail(f"not a cross-repo baseline: {path}")
+    prov = doc.get("provenance", {})
+    if not all(prov.get(k) for k in ("toolCommit", "configHash", "timestamp", "registryHash", "manifestHash")):
+        fail(f"cross-repo baseline without provenance is invalid: {path}")
+    components = doc.get("componentMap")
+    if not isinstance(components, list) or [c.get("component") for c in components] != REQUIRED_COMPONENTS:
+        fail(f"cross-repo baseline components must be in order: {', '.join(REQUIRED_COMPONENTS)}")
+    for comp in components:
+        commit = comp.get("commit")
+        if comp.get("status") == "not-captured":
+            if commit is not None: fail(f"cross-repo {comp['component']} not-captured must carry a null commit")
+        elif not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40,64}", commit):
+            fail(f"cross-repo {comp['component']} captured commit must be a full commit hash")
+    body = {k: v for k, v in doc.items() if k != "baselineHash"}
+    if doc.get("baselineHash") != sha(canonical(body)):
+        fail(f"cross-repo baseline hash mismatch, generated artifact was edited or corrupted: {path}")
+    return doc, text
+
+def publish_cross_repo(args):
+    doc, text = load_cross_repo(args.artifact)
+    if text != canonical(doc):
+        fail("publish artifact must be the canonical generated cross-repo baseline, never hand edited")
+    if len(text.encode()) > args.max_bytes:
+        fail(f"output size {len(text.encode())} exceeds cap {args.max_bytes}")
+    if doc.get("status") == "partial" or any(c.get("status") == "not-captured" or not c.get("commit")
+                                             for c in doc["componentMap"]):
+        fail("publish requires captured component commits for frontend, backend, editor, plugins, and inference, a partial not-captured artifact is not final")
+    with open(args.registry) as f: registry = json.load(f)
+    registry_hash = sha(canonical(registry))
+    if doc["provenance"].get("registryHash") != registry_hash or doc.get("registry", {}).get("registryHash") != registry_hash:
+        fail("publish artifact registry snapshot is not current against registry.json, regenerate cross-repo first")
+    archify = doc.get("upstream", {}).get("archify", {})
+    if archify.get("pinned") != PIN or archify.get("startDisabled") is not True or archify.get("vendored") is not False:
+        fail("publish artifact upstream Archify must stay pinned, startDisabled, and not vendored")
+    registry_dir = os.path.dirname(os.path.realpath(args.registry))
+    expected = os.path.join(registry_dir, "architecture")
+    if os.path.islink(args.publish_dir) or os.path.realpath(args.publish_dir) != expected:
+        fail("publish directory must be the dedicated architecture directory in akho-plugins")
+    if os.path.lexists(expected) and not os.path.isdir(expected):
+        fail("publish directory must be a directory")
+    os.makedirs(expected, exist_ok=True)
+    target = os.path.join(expected, "cross-repo-baseline.json")
+    if os.path.islink(target) or (os.path.lexists(target) and not os.path.isfile(target)):
+        fail("publish target must be a regular file, never a symlink")
+    fd, tmp_path = tempfile.mkstemp(dir=expected, prefix=".cross-repo-baseline.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp_path, target)
+    except BaseException:
+        if os.path.lexists(tmp_path): os.unlink(tmp_path)
+        raise
+    print(f"publish-cross-repo {doc['status']} hash {doc['baselineHash']} target {target}")
+    return 0
+
 def diff_sets(old, new):
     old_s, new_s = {canonical(x) for x in old}, {canonical(x) for x in new}
     return {"added": [json.loads(x) for x in sorted(new_s - old_s)],
             "removed": [json.loads(x) for x in sorted(old_s - new_s)]}
 
 def drift(args):
-    old, new = load_baseline(args.old), load_baseline(args.new)
-    out = confined_out(os.path.dirname(os.path.realpath(args.old)), args.out) if args.repo is None else confined_out(args.repo, args.out)
+    with open(args.old) as f: old_schema = json.load(f).get("schema")
+    with open(args.new) as f: new_schema = json.load(f).get("schema")
+    if old_schema != new_schema or old_schema not in ("akho.architecture-baseline/1", "akho.cross-repo-baseline/1"):
+        fail("drift inputs must both be akho.architecture-baseline/1 or both be akho.cross-repo-baseline/1")
+    if old_schema == "akho.cross-repo-baseline/1":
+        old, _ = load_cross_repo(args.old); new, _ = load_cross_repo(args.new)
+    else:
+        old, new = load_baseline(args.old), load_baseline(args.new)
+    roots = [os.path.dirname(os.path.realpath(args.old)), os.path.dirname(os.path.realpath(args.new))]
+    if args.repo: roots.append(args.repo)
+    out = confined_out(roots, args.out)
+    if old_schema == "akho.cross-repo-baseline/1":
+        old_repos = {r["component"]: r for r in old.get("repos", [])}
+        new_repos = {r["component"]: r for r in new.get("repos", [])}
+        components = []
+        for comp in REQUIRED_COMPONENTS:
+            o, n = old_repos.get(comp, {}), new_repos.get(comp, {})
+            components.append({
+                "component": comp, "name": n.get("name") or o.get("name"),
+                "oldCommit": o.get("commit"), "newCommit": n.get("commit"),
+                "commitChanged": o.get("commit") != n.get("commit"),
+                "oldStatus": o.get("status"), "newStatus": n.get("status"),
+                "statusChanged": o.get("status") != n.get("status"),
+                "oldRef": (o.get("provenance") or {}).get("ref"),
+                "newRef": (n.get("provenance") or {}).get("ref"),
+                "files": {"old": o.get("files"), "new": n.get("files")},
+                "sources": {"old": o.get("sources"), "new": n.get("sources")},
+                "modules": diff_sets(o.get("modules", []), n.get("modules", [])),
+                "edges": diff_sets(o.get("edges", []), n.get("edges", [])),
+                "cycles": diff_sets(o.get("cycles", []), n.get("cycles", [])),
+                "hotspots": diff_sets(o.get("hotspots", []), n.get("hotspots", [])),
+                "confinedSources": diff_sets(o.get("confinedSources", []), n.get("confinedSources", [])),
+                "unsupported": {"old": o.get("unsupported", []), "new": n.get("unsupported", [])},
+                "baselineHash": {"old": o.get("baselineHash"), "new": n.get("baselineHash")},
+            })
+        unsupported = [{"component": c["component"], "side": side, **u}
+                       for c in components for side in ("old", "new")
+                       for u in c["unsupported"][side]]
+        if old.get("status") == "partial" or new.get("status") == "partial":
+            unsupported.append({"reason": "partial-cross-repo-baseline",
+                                "detail": "a partial not-captured cross-repo baseline cannot prove drift"})
+        doc = {
+            "schema": "akho.cross-repo-drift/1",
+            "status": "unsupported" if unsupported or old.get("status") != "complete" or new.get("status") != "complete" else "ok",
+            "unsupported": unsupported,
+            "provenance": {"old": old["provenance"], "new": new["provenance"],
+                           "toolCommitChanged": old["provenance"]["toolCommit"] != new["provenance"]["toolCommit"],
+                           "configHashChanged": old["provenance"]["configHash"] != new["provenance"]["configHash"],
+                           "registryHashChanged": old["provenance"]["registryHash"] != new["provenance"]["registryHash"],
+                           "manifestHashChanged": old["provenance"]["manifestHash"] != new["provenance"]["manifestHash"]},
+            "baselineHash": {"old": old.get("baselineHash"), "new": new.get("baselineHash")},
+            "components": components,
+            "registry": {"hash": {"old": old.get("registry", {}).get("registryHash"),
+                                  "new": new.get("registry", {}).get("registryHash")},
+                         "skills": diff_sets(old.get("registry", {}).get("skills", []),
+                                             new.get("registry", {}).get("skills", [])),
+                         "mcps": diff_sets(old.get("registry", {}).get("mcps", []),
+                                           new.get("registry", {}).get("mcps", []))},
+            "upstream": {"archify": {"old": old.get("upstream", {}).get("archify"),
+                                     "new": new.get("upstream", {}).get("archify")},
+                         "pinnedComponents": diff_sets(old.get("upstream", {}).get("pinnedComponents", []),
+                                                       new.get("upstream", {}).get("pinnedComponents", []))},
+        }
+        doc["driftHash"] = sha(canonical(doc))
+        write_capped(os.path.join(out, "drift.json"), canonical(doc), args.max_bytes)
+        print(f"cross-repo drift {doc['status']} hash {doc['driftHash']} out {out}")
+        return 0
     unsupported = old.get("unsupported", []) + new.get("unsupported", [])
     doc = {
         "schema": "akho.architecture-drift/1",
@@ -292,6 +430,178 @@ def drift(args):
     print(f"drift {doc['status']} hash {doc['driftHash']} out {out}")
     return 0
 
+LEDGER_SOURCES = {"user-request", "repository-file", "test", "ci", "external-reference"}
+STALL_KINDS = {"repeated-file-reads", "repeated-tool-result", "repeated-error",
+               "no-new-evidence", "near-complete-without-progress"}
+
+def ledger_text(value, max_chars=1000):
+    return isinstance(value, str) and bool(value.strip()) and len(value.strip()) <= max_chars
+
+def ledger_int(value, minimum=0):
+    return isinstance(value, int) and not isinstance(value, bool) and value >= minimum
+
+def ledger_str_list(value, label):
+    if not isinstance(value, list) or len(value) > 64 or any(not ledger_text(v) for v in value):
+        fail(f"ledger {label} must be a list of at most 64 non-empty bounded strings")
+    return value
+
+def validate_evidence(items, label):
+    if not isinstance(items, list) or len(items) > 64:
+        fail(f"ledger TaskLedger {label} must be a list of at most 64 EvidenceItem entries")
+    for item in items:
+        if not isinstance(item, dict) or not ledger_text(item.get("claim")):
+            fail(f"ledger TaskLedger {label} EvidenceItem claim must be non-empty bounded text")
+        if item.get("source") not in LEDGER_SOURCES:
+            fail(f"ledger TaskLedger {label} EvidenceItem source must be one of {sorted(LEDGER_SOURCES)}")
+        if item.get("confidence") not in ("confirmed", "partial"):
+            fail(f"ledger TaskLedger {label} EvidenceItem confidence must be confirmed or partial")
+        refs = item.get("references")
+        if not isinstance(refs, list) or not refs or len(refs) > 16:
+            fail(f"ledger TaskLedger {label} EvidenceItem requires 1 to 16 references")
+        for ref in refs:
+            if not isinstance(ref, dict) or not any(ref.get(k) for k in ("path", "url", "testName")):
+                fail(f"ledger TaskLedger {label} EvidenceReference requires path, url, or testName")
+            if "path" in ref and (not ledger_text(ref["path"], 300) or ref["path"].startswith("/")
+                                  or ".." in ref["path"].split("/")):
+                fail(f"ledger TaskLedger {label} EvidenceReference path must stay workspace relative")
+            if "testName" in ref and not ledger_text(ref["testName"], 300):
+                fail(f"ledger TaskLedger {label} EvidenceReference testName must be bounded text")
+            if "line" in ref and (not ref.get("path") or not ledger_int(ref["line"], 1)):
+                fail(f"ledger TaskLedger {label} EvidenceReference line requires a path and a positive integer")
+            if "url" in ref:
+                url = ref["url"]
+                if not isinstance(url, str) or not re.match(r"https?://[^/@\s]+", url) or "@" in url.split("://", 1)[-1].split("/", 1)[0]:
+                    fail(f"ledger TaskLedger {label} EvidenceReference url must be http or https without credentials")
+    return items
+
+def validate_task_ledger(task):
+    if not isinstance(task, dict):
+        fail("ledger taskLedger must be the backend TaskLedger object")
+    if not ledger_text(task.get("runId"), 200) or not ledger_text(task.get("planId"), 200):
+        fail("ledger TaskLedger requires non-empty runId and planId")
+    if not ledger_int(task.get("planVersion"), 1):
+        fail("ledger TaskLedger planVersion must be a positive integer")
+    facts = validate_evidence(task.get("facts"), "facts")
+    assumptions = validate_evidence(task.get("assumptions"), "assumptions")
+    if any(a["confidence"] != "partial" for a in assumptions):
+        fail("ledger TaskLedger assumptions must stay partial confidence")
+    ledger_str_list(task.get("unknowns"), "TaskLedger unknowns")
+    ledger_str_list(task.get("constraints"), "TaskLedger constraints")
+    graph = task.get("taskGraph")
+    if not isinstance(graph, list) or not graph:
+        fail("ledger TaskLedger requires a non-empty taskGraph")
+    ids = set()
+    for node in graph:
+        if not isinstance(node, dict) or not ledger_text(node.get("id"), 200) \
+                or not ledger_text(node.get("title")) or not ledger_text(node.get("prompt"), 100000):
+            fail("ledger TaskLedger taskGraph AgentTask requires id, title, and prompt")
+        if node["id"] in ids: fail(f"ledger TaskLedger taskGraph duplicate task id {node['id']}")
+        ids.add(node["id"])
+        for field in ("dependencies", "acceptanceCriteria", "requiredCapabilities"):
+            ledger_str_list(node.get(field), f"taskGraph {field}")
+        if "writeCapabilities" in node: ledger_str_list(node["writeCapabilities"], "taskGraph writeCapabilities")
+        if "kind" in node and node["kind"] not in ("read", "write"):
+            fail("ledger TaskLedger taskGraph kind must be read or write")
+        if "status" in node and node["status"] not in ("pending", "completed"):
+            fail("ledger TaskLedger taskGraph status must be pending or completed")
+    for node in graph:
+        unknown = [d for d in node["dependencies"] if d not in ids]
+        if unknown: fail(f"ledger TaskLedger taskGraph dependency is not a task id: {unknown[0]}")
+    return facts, assumptions
+
+def validate_progress_ledger(progress, task):
+    if not isinstance(progress, dict):
+        fail("ledger progressLedger must be the backend ProgressLedger object")
+    if progress.get("runId") != task["runId"]:
+        fail("ledger ProgressLedger runId must match TaskLedger runId")
+    if "planId" in progress and progress["planId"] != task["planId"]:
+        fail("ledger ProgressLedger planId must match TaskLedger planId")
+    if "planVersion" in progress and progress["planVersion"] != task["planVersion"]:
+        fail("ledger ProgressLedger planVersion must match TaskLedger planVersion")
+    if not ledger_int(progress.get("lastSeq")) or not isinstance(progress.get("settled"), bool):
+        fail("ledger ProgressLedger requires lastSeq and settled")
+    workers = progress.get("workers")
+    if not isinstance(workers, list):
+        fail("ledger ProgressLedger workers must be a list")
+    for worker in workers:
+        if not isinstance(worker, dict) or not ledger_text(worker.get("workerId"), 200) \
+                or not ledger_text(worker.get("status"), 200) or not ledger_int(worker.get("attempt")) \
+                or not ledger_int(worker.get("evidenceCount")):
+            fail("ledger ProgressLedger worker requires workerId, status, attempt, and evidenceCount")
+        ledger_str_list(worker.get("filesRead"), "ProgressLedger filesRead")
+        ledger_str_list(worker.get("blockers"), "ProgressLedger blockers")
+    for label, fields in (("totals", ("tasks", "completed", "failed", "blocked", "running", "pending")),
+                          ("measurableProgress", ("completedTasks", "totalTasks", "evidenceItems", "distinctFilesRead"))):
+        section = progress.get(label)
+        if not isinstance(section, dict) or any(not ledger_int(section.get(f)) for f in fields):
+            fail(f"ledger ProgressLedger {label} requires non-negative integer {', '.join(fields)}")
+    stall = progress.get("stall")
+    if not isinstance(stall, dict) or not isinstance(stall.get("stalled"), bool) \
+            or stall.get("recoveryHint") not in ("continue", "replan") \
+            or not isinstance(stall.get("signals"), list):
+        fail("ledger ProgressLedger stall requires stalled, signals, measurableProgress, and recoveryHint")
+    for signal in stall["signals"]:
+        if not isinstance(signal, dict) or signal.get("kind") not in STALL_KINDS \
+                or not ledger_int(signal.get("count")) or not ledger_text(signal.get("detail")):
+            fail("ledger ProgressLedger stall signal requires a backend kind, count, and detail")
+    stall_progress = stall.get("measurableProgress")
+    if not isinstance(stall_progress, dict) or any(
+            not ledger_int(stall_progress.get(f)) for f in ("completedTasks", "totalTasks", "evidenceItems")):
+        fail("ledger ProgressLedger stall measurableProgress requires completedTasks, totalTasks, and evidenceItems")
+
+def format_reference(ref):
+    parts = []
+    if ref.get("path"): parts.append(ref["path"] + (f":{ref['line']}" if ref.get("line") else ""))
+    if ref.get("url"): parts.append(ref["url"])
+    if ref.get("testName"): parts.append(f"test {ref['testName']}")
+    return ", ".join(parts)
+
+def render_ledger(ledger):
+    prov = ledger.get("provenance") or {} if isinstance(ledger, dict) else {}
+    if not isinstance(ledger, dict) or ledger.get("schema") != "akho.ledger-evidence/1" or not all(
+            prov.get(k) for k in ("repoCommit", "toolCommit", "configHash", "timestamp", "source")):
+        fail("ledger evidence without provenance is invalid")
+    if "evidence" in ledger or "taskLedger" not in ledger or "progressLedger" not in ledger:
+        fail("ledger evidence must carry backend taskLedger and progressLedger, synthetic evidence entries are invalid")
+    task, progress = ledger["taskLedger"], ledger["progressLedger"]
+    facts, assumptions = validate_task_ledger(task)
+    validate_progress_ledger(progress, task)
+    lines = [f"- Ledger source: {prov['source']}", f"- Repo commit: {prov['repoCommit']}",
+             f"- Tool commit: {prov['toolCommit']}", f"- Config hash: {prov['configHash']}",
+             f"- Timestamp: {prov['timestamp']}",
+             f"- TaskLedger run {task['runId']} plan {task['planId']} version {task['planVersion']}"]
+    for label, items in (("Fact", facts), ("Assumption", assumptions)):
+        for item in items:
+            refs = "; ".join(format_reference(r) for r in item["references"])
+            lines.append(f"- {label}: {item['claim']} (source: {item['source']}, "
+                         f"confidence: {item['confidence']}, references: {refs})")
+    for unknown in task["unknowns"]: lines.append(f"- Unknown: {unknown}")
+    for constraint in task["constraints"]: lines.append(f"- Constraint: {constraint}")
+    for node in task["taskGraph"]:
+        lines.append(f"- Task {node['id']}: {node['title']} "
+                     f"(dependencies: {', '.join(node['dependencies']) or 'none'}, "
+                     f"acceptance: {'; '.join(node['acceptanceCriteria']) or 'none'}, "
+                     f"capabilities: {', '.join(node['requiredCapabilities']) or 'none'})")
+    totals, measured = progress["totals"], progress["measurableProgress"]
+    lines.append(f"- ProgressLedger run {progress['runId']} lastSeq {progress['lastSeq']} "
+                 f"settled {str(progress['settled']).lower()}")
+    lines.append(f"- Progress totals: tasks {totals['tasks']}, completed {totals['completed']}, "
+                 f"failed {totals['failed']}, blocked {totals['blocked']}, "
+                 f"running {totals['running']}, pending {totals['pending']}")
+    lines.append(f"- Measurable progress: completedTasks {measured['completedTasks']}, "
+                 f"totalTasks {measured['totalTasks']}, evidenceItems {measured['evidenceItems']}, "
+                 f"distinctFilesRead {measured['distinctFilesRead']}")
+    for worker in progress["workers"]:
+        lines.append(f"- Worker {worker['workerId']}: {worker['status']} attempt {worker['attempt']} "
+                     f"evidenceCount {worker['evidenceCount']} "
+                     f"filesRead {', '.join(worker['filesRead']) or 'none'} "
+                     f"blockers {'; '.join(worker['blockers']) or 'none'}")
+    stall = progress["stall"]
+    lines.append(f"- Stall: stalled {str(stall['stalled']).lower()}, recoveryHint {stall['recoveryHint']}")
+    for signal in stall["signals"]:
+        lines.append(f"- Stall signal {signal['kind']} count {signal['count']}: {signal['detail']}")
+    return "\n".join(lines)
+
 def packet(args):
     base, dr = load_baseline(args.baseline), None
     with open(args.drift) as f: dr = json.load(f)
@@ -305,22 +615,8 @@ def packet(args):
         try:
             with open(path) as f: ledger = json.load(f)
         except (OSError, json.JSONDecodeError):
-            fail("ledger evidence must be a JSON file with provenance and evidence")
-        prov = ledger.get("provenance") or {} if isinstance(ledger, dict) else {}
-        if ledger.get("schema") != "akho.ledger-evidence/1" or not all(
-                prov.get(k) for k in ("repoCommit", "toolCommit", "configHash", "timestamp", "source")):
-            fail("ledger evidence without provenance is invalid")
-        evidence = ledger.get("evidence")
-        if not isinstance(evidence, list) or any(
-                not isinstance(e, dict) or not all(e.get(k) for k in ("claim", "source", "confidence"))
-                for e in evidence):
-            fail("ledger evidence entries need claim, source, and confidence")
-        lines = [f"- Ledger source: {prov['source']}", f"- Repo commit: {prov['repoCommit']}",
-                 f"- Tool commit: {prov['toolCommit']}", f"- Config hash: {prov['configHash']}",
-                 f"- Timestamp: {prov['timestamp']}"]
-        for e in sorted(evidence, key=lambda x: canonical(x)):
-            lines.append(f"- {e['claim']} (source: {e['source']}, confidence: {e['confidence']})")
-        return "\n".join(lines)
+            fail("ledger evidence must be a JSON file with provenance, taskLedger, and progressLedger")
+        return render_ledger(ledger)
     lines = ["# Architecture review packet", "",
              "## Original architecture",
              f"- Repo commit: {base['provenance']['repoCommit']}",
@@ -367,6 +663,10 @@ def main():
     c.add_argument("--registry", required=True); c.add_argument("--out", required=True)
     c.add_argument("--timestamp"); c.add_argument("--max-bytes", type=int, default=67108864)
     c.set_defaults(fn=cross_repo)
+    u = sub.add_parser("publish-cross-repo"); u.add_argument("--artifact", required=True)
+    u.add_argument("--registry", required=True); u.add_argument("--publish-dir", required=True)
+    u.add_argument("--max-bytes", type=int, default=67108864)
+    u.set_defaults(fn=publish_cross_repo)
     args = p.parse_args()
     if args.max_bytes <= 0: fail("--max-bytes must be positive")
     return args.fn(args)

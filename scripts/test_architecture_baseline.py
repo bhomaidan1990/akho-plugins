@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, tempfile
+import copy, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 tool = os.path.join(root, "scripts/architecture_baseline.py")
 def check(name, ok, detail=""):
@@ -112,20 +112,76 @@ with tempfile.TemporaryDirectory() as tmp:
           and all(h["path"] != "src/link.ts" for h in docl.get("hotspots", []))
           and all(e[0] != "src/link.ts" for e in docl.get("edges", []))
           and any(u["reason"] == "source-symlink-escape" for u in docl.get("unsupported", [])), r.stderr + str(docl.get("confinedSources")))
+    ledger_doc = {"schema": "akho.ledger-evidence/1",
+                  "provenance": {"repoCommit": commit1, "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
+                                 "configHash": "d" * 64, "timestamp": "2027-01-02T00:00:00+01:00",
+                                 "source": "akho-backend TaskLedger ProgressLedger"},
+                  "taskLedger": {"runId": "run-1", "planId": "plan-1", "planVersion": 2,
+                                 "facts": [{"claim": "cycle removed", "source": "test",
+                                            "references": [{"testName": "drift cycle removed"},
+                                                           {"path": "src/b.ts", "line": 1}],
+                                            "confidence": "confirmed"}],
+                                 "unknowns": ["live Archify execution"],
+                                 "assumptions": [{"claim": "hotspot ranked first", "source": "repository-file",
+                                                  "references": [{"path": "src/a.ts", "line": 1}],
+                                                  "confidence": "partial"}],
+                                 "constraints": ["Archify startDisabled"],
+                                 "taskGraph": [{"id": "t1", "title": "Capture baseline", "prompt": "capture",
+                                                "dependencies": [], "acceptanceCriteria": ["provenance recorded"],
+                                                "requiredCapabilities": ["read"], "kind": "read", "status": "completed"},
+                                               {"id": "t2", "title": "Review drift", "prompt": "review",
+                                                "dependencies": ["t1"], "acceptanceCriteria": ["drift deterministic"],
+                                                "requiredCapabilities": ["read"]}]},
+                  "progressLedger": {"runId": "run-1", "planId": "plan-1", "planVersion": 2, "lastSeq": 7,
+                                     "settled": True,
+                                     "workers": [{"workerId": "t1", "status": "completed", "attempt": 1,
+                                                  "evidenceCount": 2, "filesRead": ["src/a.ts"], "blockers": []}],
+                                     "totals": {"tasks": 2, "completed": 1, "failed": 0, "blocked": 0,
+                                                "running": 0, "pending": 1},
+                                     "measurableProgress": {"completedTasks": 1, "totalTasks": 2,
+                                                            "evidenceItems": 2, "distinctFilesRead": 1},
+                                     "stall": {"stalled": False, "signals": [],
+                                               "measurableProgress": {"completedTasks": 1, "totalTasks": 2,
+                                                                      "evidenceItems": 2},
+                                               "recoveryHint": "continue"}}}
     ledger = os.path.join(tmp, "ledger.json")
-    json.dump({"schema": "akho.ledger-evidence/1",
-               "provenance": {"repoCommit": commit1, "toolCommit": "faace4a9443c8550326b4b101224db7cfcfc6c0c",
-                              "configHash": "d" * 64, "timestamp": "2027-01-02T00:00:00+01:00", "source": "fixture-ledger"},
-               "evidence": [{"claim": "cycle removed", "source": "drift.json", "confidence": "high"},
-                            {"claim": "hotspot ranked", "source": "baseline.json", "confidence": "medium"}]},
-              open(ledger, "w"))
+    json.dump(ledger_doc, open(ledger, "w"))
     pkt2 = os.path.join(tmp, "packet2")
     r = run("packet", "--baseline", os.path.join(outs[0], "baseline.json"),
             "--drift", os.path.join(drifts[0], "drift.json"), "--out", pkt2,
             "--repo", repo, "--ledger", ledger)
     text2 = open(os.path.join(pkt2, "review-packet.md")).read() if r.returncode == 0 else ""
-    check("ledger integration provenance", r.returncode == 0 and "fixture-ledger" in text2 and "cycle removed" in text2
-          and "source: drift.json" in text2 and "confidence: high" in text2 and commit1 in text2, r.stderr + text2)
+    check("ledger adapter real TaskLedger ProgressLedger", r.returncode == 0
+          and "TaskLedger run run-1 plan plan-1 version 2" in text2 and "cycle removed" in text2
+          and "source: test" in text2 and "confidence: confirmed" in text2
+          and "test drift cycle removed" in text2 and "src/b.ts:1" in text2
+          and "Assumption: hotspot ranked first" in text2 and "confidence: partial" in text2
+          and "Task t2: Review drift" in text2 and "dependencies: t1" in text2
+          and "ProgressLedger run run-1 lastSeq 7 settled true" in text2
+          and "Worker t1: completed" in text2 and "Stall: stalled false" in text2
+          and commit1 in text2, r.stderr + text2)
+    def ledger_rejected(name, mutate):
+        bad = copy.deepcopy(ledger_doc); mutate(bad)
+        path = os.path.join(tmp, name + ".json"); json.dump(bad, open(path, "w"))
+        rr = run("packet", "--baseline", os.path.join(outs[0], "baseline.json"),
+                 "--drift", os.path.join(drifts[0], "drift.json"), "--out", os.path.join(tmp, name),
+                 "--repo", repo, "--ledger", path)
+        check(name, rr.returncode != 0 and "ledger" in rr.stderr, rr.stderr)
+    ledger_rejected("ledger synthetic evidence rejected",
+                    lambda d: d.update(evidence=[{"claim": "x", "source": "drift.json", "confidence": "high"}]))
+    ledger_rejected("ledger assumption confirmed rejected",
+                    lambda d: d["taskLedger"]["assumptions"][0].update(confidence="confirmed"))
+    ledger_rejected("ledger confidence high rejected",
+                    lambda d: d["taskLedger"]["facts"][0].update(confidence="high"))
+    ledger_rejected("ledger source drift rejected",
+                    lambda d: d["taskLedger"]["facts"][0].update(source="drift.json"))
+    ledger_rejected("ledger reference escape rejected",
+                    lambda d: d["taskLedger"]["facts"][0].update(references=[{"path": "../outside.ts"}]))
+    ledger_rejected("ledger progress run mismatch rejected",
+                    lambda d: d["progressLedger"].update(runId="other-run"))
+    ledger_rejected("ledger stall kind rejected",
+                    lambda d: d["progressLedger"]["stall"].update(
+                        signals=[{"kind": "slow", "count": 1, "detail": "x"}]))
     badledger = os.path.join(tmp, "bad-ledger.json")
     json.dump({"evidence": [{"claim": "x"}]}, open(badledger, "w"))
     r = run("packet", "--baseline", os.path.join(outs[0], "baseline.json"),
@@ -164,6 +220,90 @@ with tempfile.TemporaryDirectory() as tmp:
           and any(u["id"] == "archify" for u in cross["upstream"]["pinnedComponents"])
           and all(cross["provenance"].get(k) for k in ("toolCommit", "configHash", "timestamp", "registryHash", "manifestHash")),
           str(cross.get("componentMap")))
+    frontend_dir = manifest_repos[0]["path"]
+    open(os.path.join(frontend_dir, "src/extra.ts"), "w").write("import {main} from './main';\nexport const extra = main;\n")
+    git(frontend_dir, "add", "-A"); git(frontend_dir, "commit", "-qm", "frontend extra")
+    cross3 = os.path.join(tmp, "cross3")
+    r = run("cross-repo", "--manifest", manifest, "--registry", os.path.join(root, "registry.json"),
+            "--out", cross3, "--timestamp", "2027-01-02T01:00:00+01:00")
+    check("cross-repo second capture", r.returncode == 0, r.stderr)
+    cross_drifts = []
+    for nm in ("crossdrift1", "crossdrift2"):
+        out = os.path.join(tmp, nm); cross_drifts.append(out)
+        r = run("drift", "--old", os.path.join(cross_outs[0], "cross-repo-baseline.json"),
+                "--new", os.path.join(cross3, "cross-repo-baseline.json"), "--out", out)
+        check(f"cross-repo drift {nm}", r.returncode == 0, r.stderr)
+    cd1 = open(os.path.join(cross_drifts[0], "drift.json"), "rb").read()
+    check("cross-repo drift twice byte identical", cd1 == open(os.path.join(cross_drifts[1], "drift.json"), "rb").read())
+    cross_drift = json.loads(cd1)
+    changed = [c["component"] for c in cross_drift["components"] if c["commitChanged"]]
+    check("cross-repo drift component commits", cross_drift["schema"] == "akho.cross-repo-drift/1"
+          and changed == ["frontend"]
+          and cross_drift["components"][0]["files"] == {"old": 1, "new": 2}
+          and cross_drift["components"][0]["edges"]["added"] == [["src/extra.ts", "src/main.ts"]]
+          and cross_drift["registry"]["skills"] == {"added": [], "removed": []}
+          and cross_drift["provenance"]["registryHashChanged"] is False
+          and cross_drift["provenance"]["manifestHashChanged"] is False, str(cross_drift.get("components")))
+    r = run("drift", "--old", os.path.join(outs[0], "baseline.json"),
+            "--new", os.path.join(cross3, "cross-repo-baseline.json"), "--out", os.path.join(tmp, "mixeddrift"))
+    check("drift schema mismatch rejected", r.returncode != 0 and "both be" in r.stderr, r.stderr)
+    publish_root = os.path.join(tmp, "publish-root"); os.makedirs(os.path.join(publish_root, "architecture"))
+    shutil.copy(os.path.join(root, "registry.json"), os.path.join(publish_root, "registry.json"))
+    open(os.path.join(publish_root, "architecture/cross-repo-baseline.json"), "w").write("old\n")
+    r = run("publish-cross-repo", "--artifact", os.path.join(cross3, "cross-repo-baseline.json"),
+            "--registry", os.path.join(publish_root, "registry.json"),
+            "--publish-dir", os.path.join(publish_root, "architecture"))
+    published = open(os.path.join(publish_root, "architecture/cross-repo-baseline.json"), "rb").read() if r.returncode == 0 else b""
+    check("publish cross-repo dedicated architecture dir", r.returncode == 0
+          and published == open(os.path.join(cross3, "cross-repo-baseline.json"), "rb").read(), r.stderr)
+    r = run("publish-cross-repo", "--artifact", os.path.join(cross3, "cross-repo-baseline.json"),
+            "--registry", os.path.join(publish_root, "registry.json"),
+            "--publish-dir", os.path.join(publish_root, "elsewhere"))
+    check("publish outside dedicated dir rejected", r.returncode != 0 and "dedicated architecture" in r.stderr, r.stderr)
+    os.remove(os.path.join(publish_root, "architecture/cross-repo-baseline.json"))
+    os.symlink(os.path.join(tmp, "outside-target.json"),
+               os.path.join(publish_root, "architecture/cross-repo-baseline.json"))
+    r = run("publish-cross-repo", "--artifact", os.path.join(cross3, "cross-repo-baseline.json"),
+            "--registry", os.path.join(publish_root, "registry.json"),
+            "--publish-dir", os.path.join(publish_root, "architecture"))
+    check("publish symlink target rejected", r.returncode != 0 and "symlink" in r.stderr, r.stderr)
+    tampered = json.loads(open(os.path.join(cross3, "cross-repo-baseline.json")).read())
+    tampered["componentMap"][0]["commit"] = "0" * 40
+    tampered_path = os.path.join(tmp, "tampered-cross.json")
+    open(tampered_path, "w").write(json.dumps(tampered, indent=2, sort_keys=True) + "\n")
+    r = run("drift", "--old", tampered_path, "--new", os.path.join(cross3, "cross-repo-baseline.json"),
+            "--out", os.path.join(tmp, "tamperdrift"))
+    check("cross-repo tampered hash rejected", r.returncode != 0 and "hash mismatch" in r.stderr, r.stderr)
+    partial_repos = copy.deepcopy(manifest_repos)
+    partial_repos[4]["path"] = os.path.join(tmp, "missing-inference")
+    partial_manifest = os.path.join(tmp, "partial-manifest.json")
+    json.dump({"repos": partial_repos}, open(partial_manifest, "w"))
+    partial_out = os.path.join(tmp, "partial-cross")
+    r = run("cross-repo", "--manifest", partial_manifest, "--registry", os.path.join(root, "registry.json"),
+            "--out", partial_out, "--timestamp", "2027-01-02T02:00:00+01:00")
+    partial = json.load(open(os.path.join(partial_out, "cross-repo-baseline.json"))) if r.returncode == 0 else {}
+    check("cross-repo missing checkout partial explicit", r.returncode == 0 and partial.get("status") == "partial"
+          and partial["componentMap"][4]["status"] == "not-captured"
+          and partial["componentMap"][4]["commit"] is None, r.stderr)
+    os.remove(os.path.join(publish_root, "architecture/cross-repo-baseline.json"))
+    r = run("publish-cross-repo", "--artifact", os.path.join(partial_out, "cross-repo-baseline.json"),
+            "--registry", os.path.join(publish_root, "registry.json"),
+            "--publish-dir", os.path.join(publish_root, "architecture"))
+    check("publish partial not-captured rejected", r.returncode != 0 and "partial" in r.stderr
+          and not os.path.exists(os.path.join(publish_root, "architecture/cross-repo-baseline.json")), r.stderr)
+    null_repos = copy.deepcopy(manifest_repos); null_repos[0]["path"] = None
+    null_manifest = os.path.join(tmp, "null-manifest.json")
+    json.dump({"repos": null_repos}, open(null_manifest, "w"))
+    r = run("cross-repo", "--manifest", null_manifest, "--registry", os.path.join(root, "registry.json"),
+            "--out", os.path.join(tmp, "null-cross"), "--timestamp", "2027-01-02T02:00:00+01:00")
+    check("cross-repo null path rejected", r.returncode != 0 and "null paths" in r.stderr, r.stderr)
+    open(os.path.join(frontend_dir, "src/main.ts"), "a").write("export const dirty = 1;\n")
+    dirty_out = os.path.join(tmp, "dirty-baseline")
+    r = run("baseline", "--repo", frontend_dir, "--out", dirty_out)
+    dirty_doc = json.load(open(os.path.join(dirty_out, "baseline.json"))) if r.returncode == 0 else {}
+    check("dirty working tree unsupported explicit", r.returncode == 0 and dirty_doc.get("status") == "unsupported"
+          and dirty_doc["provenance"]["dirty"] is True and dirty_doc["provenance"]["ref"]
+          and any(u["reason"] == "dirty-working-tree" for u in dirty_doc.get("unsupported", [])), r.stderr)
 reg = json.load(open(os.path.join(root, "registry.json")))
 check("registry skill", any(s["name"] == "architecture-baseline" for s in reg["skills"]))
 check("archify stays startDisabled", next(m for m in reg["mcps"] if m["id"] == "archify")["startDisabled"] is True)
@@ -171,16 +311,26 @@ skill = open(os.path.join(root, "skills/architecture-baseline/SKILL.md")).read()
 check("skill conditions", all(s in skill for s in ("baseline", "drift", "capture-limit", "code-review-graph",
                                                    "startDisabled", "config hash", "never invent", "cross-repo",
                                                    "hotspot ranking, not a complexity score", "source symlink",
-                                                   "ledger", "PARKED", "live Archify launcher execution: NOT RUN")))
+                                                   "TaskLedger", "ProgressLedger", "confirmed", "partial",
+                                                   "publish-cross-repo", "dedicated", "Cross-repo drift",
+                                                   "PARKED", "live Archify launcher execution: NOT RUN")))
 artifact = json.load(open(os.path.join(root, "architecture/cross-repo-baseline.json")))
-check("versioned artifact in akho-plugins", artifact["schema"] == "akho.cross-repo-baseline/1" and artifact["version"] == 1
+manifest_doc = json.load(open(os.path.join(root, "architecture/cross-repo-manifest.json")))
+check("versioned artifact real component commits", artifact["schema"] == "akho.cross-repo-baseline/1" and artifact["version"] == 1
       and [c["component"] for c in artifact["componentMap"]] == ["frontend", "backend", "editor", "plugins", "inference"]
-      and artifact["status"] == "partial"
-      and all(c["status"] == "not-captured" and c["commit"] is None for c in artifact["componentMap"])
+      and artifact["status"] in ("complete", "unsupported")
+      and all(c["status"] in ("ok", "unsupported") and re.fullmatch(r"[0-9a-f]{40,64}", c["commit"] or "")
+              for c in artifact["componentMap"])
+      and all(r["commit"] == c["commit"] and r["provenance"]["repoCommit"] == c["commit"]
+              and r["provenance"]["dirty"] is False
+              for r, c in zip(artifact["repos"], artifact["componentMap"]))
+      and all(isinstance(r["path"], str) and r["path"] for r in manifest_doc["repos"])
       and artifact["upstream"]["archify"]["startDisabled"] is True
       and artifact["upstream"]["archify"]["vendored"] is False
       and artifact["upstream"]["archify"]["liveExecution"] == "parked-not-run")
-import hashlib
+artifact_body = {k: v for k, v in artifact.items() if k != "baselineHash"}
+artifact_canon = json.dumps(artifact_body, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+check("versioned artifact hash", artifact["baselineHash"] == hashlib.sha256(artifact_canon.encode()).hexdigest())
 canon = json.dumps(reg, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 check("artifact registry snapshot current", artifact["registry"]["registryHash"] == hashlib.sha256(canon.encode()).hexdigest()
       and artifact["provenance"]["registryHash"] == artifact["registry"]["registryHash"])
