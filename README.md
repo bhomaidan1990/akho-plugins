@@ -24,7 +24,10 @@ and fixture skills are never added to `skills/` or `registry.json`.
 Archify is an optional startDisabled external MCP, see
 `skills/archify/SKILL.md`, `scripts/run-archify-mcp.sh`, and
 `THIRD_PARTY_NOTICES.md`. code-review-graph stays the default review
-context.
+context. PARKED: live Archify launcher execution: NOT RUN, only the
+launcher check and cleanup modes are fixture tested. Each run uses
+its own run directory under the artifact directory and cleanup is
+scoped to that run.
 
 Validate: `python3 scripts/validate.py`
 Test validator gates: `python3 scripts/test_validate.py`
