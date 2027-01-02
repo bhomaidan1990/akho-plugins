@@ -22,30 +22,64 @@ esac
 case "$WORKSPACE_R/" in
   "$CHECKOUT_R/"*) fail "workspace must not be inside the Archify checkout" ;;
 esac
-HEAD_FILE="$CHECKOUT_R/.git/HEAD"
-[ -f "$HEAD_FILE" ] || fail "checkout has no .git/HEAD, pin cannot be verified"
-HEAD="$(tr -d ' \n\r' < "$HEAD_FILE")"
-case "$HEAD" in
-  ref:*)
-    REF="${HEAD#ref:}"
-    if [ -f "$CHECKOUT_R/.git/$REF" ]; then
-      HEAD="$(tr -d ' \n\r' < "$CHECKOUT_R/.git/$REF")"
-    elif [ -f "$CHECKOUT_R/.git/packed-refs" ]; then
-      HEAD="$(awk -v r="$REF" '$2 == r {print $1}' "$CHECKOUT_R/.git/packed-refs" | head -1)"
-    else
-      fail "checkout ref $REF cannot be resolved, pin cannot be verified"
-    fi
-    ;;
-esac
+git_dir() {
+  if [ -d "$1/.git" ]; then real "$1/.git";
+  elif [ -f "$1/.git" ]; then
+    GD="$(sed -n 's/^gitdir:[[:space:]]*//p' "$1/.git" | head -1)"
+    case "$GD" in /*) real "$GD" ;; *) real "$1/$GD" ;; esac
+  else return 1; fi
+}
+resolve_head() {
+  GD="$(git_dir "$1")" || return 1
+  [ -f "$GD/HEAD" ] || return 1
+  HEAD="$(tr -d ' \n\r' < "$GD/HEAD")"
+  case "$HEAD" in
+    ref:*)
+      REF="${HEAD#ref:}"
+      COMMON="$GD"
+      if [ -f "$GD/commondir" ]; then
+        CD="$(tr -d ' \n\r' < "$GD/commondir")"
+        case "$CD" in /*) COMMON="$(real "$CD")" ;; *) COMMON="$(real "$GD/$CD")" ;; esac
+      fi
+      if [ -f "$GD/$REF" ]; then HEAD="$(tr -d ' \n\r' < "$GD/$REF")"
+      elif [ -f "$COMMON/$REF" ]; then HEAD="$(tr -d ' \n\r' < "$COMMON/$REF")"
+      elif [ -f "$COMMON/packed-refs" ]; then HEAD="$(awk -v r="$REF" '$2 == r {print $1}' "$COMMON/packed-refs" | head -1)"
+      elif [ -f "$GD/packed-refs" ]; then HEAD="$(awk -v r="$REF" '$2 == r {print $1}' "$GD/packed-refs" | head -1)"
+      else return 1; fi
+      ;;
+  esac
+  case "$HEAD" in *[!0-9a-f]*|'') return 1 ;; esac
+  [ "${#HEAD}" -ge 40 ] && [ "${#HEAD}" -le 64 ] || return 1
+  printf '%s' "$HEAD"
+}
+HEAD="$(resolve_head "$CHECKOUT_R")" || fail "checkout HEAD cannot be resolved to a commit, pin cannot be verified"
 [ "$HEAD" = "$PIN" ] || fail "pin mismatch: checkout is $HEAD, required $PIN"
 [ -f "$CHECKOUT_R/archify/bin/archify.mjs" ] || fail "archify/bin/archify.mjs missing in pinned checkout"
 case "$MAX_BYTES" in *[!0-9]*|'') fail "AKHO_ARCHIFY_MAX_ARTIFACT_BYTES must be a positive integer" ;; esac
 case "$TIMEOUT" in *[!0-9]*|'') fail "AKHO_ARCHIFY_TIMEOUT_SECONDS must be a positive integer" ;; esac
+RUN_ID="${AKHO_ARCHIFY_RUN_ID:-}"
+case "$RUN_ID" in *[!A-Za-z0-9._-]*|.*|*..*) fail "AKHO_ARCHIFY_RUN_ID must be a plain run name" ;; esac
+if [ "$MODE" = "run" ] && [ -z "$RUN_ID" ]; then
+  RUN_ID="run-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+fi
+if [ "$MODE" = "--cleanup" ] && [ -z "$RUN_ID" ]; then
+  fail "AKHO_ARCHIFY_RUN_ID is required for --cleanup, cleanup is scoped to one run and never deletes other runs"
+fi
+RUN_DIR="$ARTIFACT_R"
+if [ -n "$RUN_ID" ]; then
+  RUN_DIR="$ARTIFACT_R/$RUN_ID"
+  [ ! -L "$RUN_DIR" ] || fail "run directory must not be a symlink"
+  if [ "$MODE" != "--check" ]; then mkdir -p "$RUN_DIR"; fi
+  if [ -d "$RUN_DIR" ]; then
+    RUN_DIR="$(real "$RUN_DIR")"
+    case "$RUN_DIR/" in "$ARTIFACT_R/"*) ;; *) fail "run directory escapes the artifact directory" ;; esac
+  fi
+fi
 cleanup() {
-  find "$ARTIFACT_R" -type f \( -name 'raw-facts.json' -o -name '*.html' \) -delete 2>/dev/null || true
-  SIZE="$(du -sb "$ARTIFACT_R" | awk '{print $1}')"
+  find "$RUN_DIR" -type f \( -name 'raw-facts.json' -o -name '*.html' \) -delete 2>/dev/null || true
+  SIZE="$(du -sb "$RUN_DIR" | awk '{print $1}')"
   if [ "$SIZE" -gt "$MAX_BYTES" ]; then
-    echo "archify launcher: artifact size $SIZE exceeds cap $MAX_BYTES after raw-facts and HTML cleanup" >&2
+    echo "archify launcher: run artifact size $SIZE exceeds cap $MAX_BYTES after raw-facts and HTML cleanup" >&2
     return 3
   fi
 }
@@ -54,15 +88,15 @@ config_hash() {
   cat "$ROOT/mcp.json" "$ROOT/registry.json" "$0" 2>/dev/null | sha256sum | awk '{print $1}'
 }
 repo_commit() {
-  if [ -f "$WORKSPACE_R/.git/HEAD" ]; then tr -d ' \n\r' < "$WORKSPACE_R/.git/HEAD"; else echo unknown; fi
+  resolve_head "$WORKSPACE_R" || echo unknown
 }
 if [ "$MODE" = "--check" ]; then
-  echo "archify pin ok $PIN workspace $WORKSPACE_R artifact $ARTIFACT_R config $(config_hash)"
+  echo "archify pin ok $PIN workspace $WORKSPACE_R artifact $ARTIFACT_R runDir $RUN_DIR repoCommit $(repo_commit) config $(config_hash)"
   exit 0
 fi
 if [ "$MODE" = "--cleanup" ]; then
   cleanup
-  echo "archify cleanup ok artifact $ARTIFACT_R"
+  echo "archify cleanup ok run $RUN_ID runDir $RUN_DIR"
   exit 0
 fi
 [ "$MODE" = "run" ] || fail "unknown mode $MODE"
@@ -71,14 +105,14 @@ docker image inspect "$IMAGE" >/dev/null 2>&1 || fail "sandbox image $IMAGE is n
 NODE_MAJOR="$(docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint node "$IMAGE" -p 'process.versions.node.split(".")[0]')"
 case "$NODE_MAJOR" in *[!0-9]*|'') fail "cannot read sandbox Node version" ;; esac
 [ "$NODE_MAJOR" -ge 18 ] || fail "sandbox Node $NODE_MAJOR is below required 18"
-printf '{"repoCommit":"%s","toolCommit":"%s","configHash":"%s","timestamp":"%s"}\n' "$(repo_commit)" "$PIN" "$(config_hash)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ARTIFACT_R/archify-run.json"
+printf '{"runId":"%s","repoCommit":"%s","toolCommit":"%s","configHash":"%s","timestamp":"%s"}\n' "$RUN_ID" "$(repo_commit)" "$PIN" "$(config_hash)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUN_DIR/archify-run.json"
 set +e
 timeout "$TIMEOUT" docker run -i --rm --network none --read-only --cap-drop ALL \
   --security-opt no-new-privileges --memory 4g --cpus 4 --pids-limit 256 \
   --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,noexec,nosuid,size=256m \
   -e HOME=/tmp -e CI=1 -e NO_UPDATE_NOTIFIER=1 -e ARCHIFY_NO_UPDATE_CHECK=1 \
   -e NODE_OPTIONS=--max-old-space-size=3072 \
-  -v "$CHECKOUT_R:/archify:ro" -v "$WORKSPACE_R:/repo:ro" -v "$ARTIFACT_R:/out:rw" \
+  -v "$CHECKOUT_R:/archify:ro" -v "$WORKSPACE_R:/repo:ro" -v "$RUN_DIR:/out:rw" \
   -w /out --entrypoint node "$IMAGE" /archify/archify/bin/archify.mjs mcp
 RC=$?
 set -e
