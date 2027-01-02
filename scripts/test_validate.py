@@ -122,6 +122,12 @@ def timeout_bool(data): data["mcpServers"]["github"]["extensions"]["com.akho.bac
 def hook_extension_value_string(data): data["hooks"] = {"Stop": [{"command": "x", "extensions": {"x": "bad"}}]}; return data
 def registry_pinned_int(data): [m.update(pinned=123) for m in data["mcps"]]; return data
 
+
+def archify_enabled(data):
+    [m.update(startDisabled=False) for m in data["mcps"] if m.get("id") == "archify"]; return data
+def archify_unpinned(data):
+    [m.update(pinned="main") for m in data["mcps"] if m.get("id") == "archify"]; return data
+
 run_case(None, False)
 run_case(drop_preload, True)
 run_case(break_registry_path, True)
@@ -156,6 +162,8 @@ for file, mutate in [
     ("mcp.json", timeout_bool),
     ("hooks.json", hook_extension_value_string),
     ("registry.json", registry_pinned_int),
+    ("registry.json", archify_enabled),
+    ("registry.json", archify_unpinned),
 ]:
     run_case(set_json(file, mutate), True)
 print("PASS validator gates")
