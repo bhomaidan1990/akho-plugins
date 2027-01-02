@@ -54,7 +54,7 @@ agent-reach read <url>
 | Reddit | `search`, `read`, `subreddit` | Read returns a post and available comments. The optional channel may require installation and a user-managed login. |
 | Bilibili | `search`, `read`, `hot`, `subtitle` | Subtitle access may require login. Video metadata is not a transcript. |
 
-For a missing optional channel, tell the user what setup is required and ask permission before running `agent-reach add <channel>`. Login must be completed by the user in the opened browser. Never copy cookies from the user's default browser, import an existing session, or ask for credentials in chat.
+For a missing optional channel, tell the user what setup is required and ask permission before running `agent-reach add <channel>`. Login must be completed by the user in the opened browser. Before the first action that could access a login-gated site, disclose that Agent Reach may copy only that site's cookies from a Chrome profile connected to OpenCLI into its dedicated browser. Ask the user before allowing this. If approved, have the user inspect `agent-reach browser profiles` and explicitly choose the intended profile with `agent-reach browser use <ID>`; do not assume the default profile is approved. Never use `--import-existing`, never ask for credentials in chat, and do not invoke authenticated channel actions when the user declines session reuse.
 
 ## Result handling
 
